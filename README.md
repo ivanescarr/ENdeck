@@ -13,7 +13,7 @@
 - **Vocabulario y gramática** en apartados separados, con 8 lecciones y 96 tarjetas incluidas.
 - **Repaso espaciado**: cada acierto aleja el siguiente repaso y cada fallo lo devuelve al principio.
 - **Explicación tras responder**: traducción de la frase o regla gramatical, nunca antes.
-- **Pronunciación** a velocidad normal o lenta, con la voz del dispositivo.
+- **Pronunciación** a velocidad normal o lenta, con una voz en inglés del dispositivo que se elige en **Progreso**.
 - **Mazos propios**: desde APIs externas o pegando tus tarjetas.
 - **Estadísticas**: aciertos, racha, fallos frecuentes y repasos previstos.
 - **Instalable** en el móvil, con funcionamiento sin conexión tras la primera carga.

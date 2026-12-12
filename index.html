@@ -52,6 +52,20 @@ const word=c=>c.k=='v'?c.q.match(/\[(.*?)\]/)[1]:c.a;
 const full=c=>c.k=='v'?c.q.replace(/[\[\]]/g,''):c.q.replace('___',c.a).replace(' .','.');
 const due=k=>all(k).filter(c=>st(c)&&st(c).due<=day());
 const fresh=k=>all(k).filter(c=>!st(c)).slice(0,Math.max(0,S.goal-(S.days[day()]?.['new_'+k]||0)));
+const tts=window.speechSynthesis;
+const lang=v=>v.lang.replace('_','-').toLowerCase();
+const score=v=>(/natural|neural|premium|enhanced|mejorad/i.test(v.name+v.voiceURI)?8:0)+(/google|siri|daniel|samantha|kate|serena|sonia|libby|ryan/i.test(v.name)?4:0)+(lang(v)=='en-gb'?2:lang(v)=='en-us'?1:0);
+const voices=()=>(tts?tts.getVoices():[]).filter(v=>/^en(-|$)/.test(lang(v))&&!/albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|fred|good news|jester|junior|kathy|organ|superstar|ralph|trinoids|whisper|zarvox|eloquence|espeak|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i.test(v.name)).sort((a,b)=>score(b)-score(a));
+const NOVOICE='Tu dispositivo no tiene una voz en inglés disponible. Instala una en los ajustes de voz del sistema y vuelve a abrir la app.';
+function say(text,rate){if(!tts)return alert('Este navegador no puede leer en voz alta.');
+ const list=voices(),v=list.find(x=>x.voiceURI==S.voice)||list[0];
+ if(!v&&tts.getVoices().length)return alert(NOVOICE);
+ tts.cancel();const u=new SpeechSynthesisUtterance(text);if(v)u.voice=v;u.lang=v?v.lang.replace('_','-'):'en-GB';u.rate=rate;tts.speak(u)}
+function voiceBox(){const list=voices();
+ if(!list.length)return box(el('h2',{},'Voz'),el('div',{className:'mut'},NOVOICE));
+ const sel=el('select',{id:'voice',onchange:e=>{S.voice=e.target.value;save()}},...list.map(v=>el('option',{value:v.voiceURI,textContent:`${v.name} (${v.lang})`,selected:v.voiceURI==S.voice})));
+ return box(el('h2',{},'Voz'),el('label',{htmlFor:'voice'},'Voz en inglés para escuchar las frases'),sel,btn('Probar voz',()=>say('I usually wake up at seven, and then I have a cup of coffee.',1)))}
+if(tts)tts.onvoiceschanged=()=>{if(tab=='stats')stats()};
 function show(t){tab=t;queue=[];for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t==t);
  if(t=='add')addView();else if(t=='stats')stats();else home(t)}
 $('tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
@@ -68,8 +82,7 @@ function card(){
  const w=word(c),write=c.k=='v'&&st(c)?.box>=2;let done=false;
  const q=el('p',{className:'q',lang:'en'}),area=el('div',{className:'col'}),after=el('div',{className:'col',ariaLive:'polite'});
  if(c.k=='g')q.textContent=c.q;else q.append(c.q.split('[')[0],el('mark',{textContent:write?'_____':w}),c.q.split(']')[1]||'');
- const speak=r=>{if(!window.speechSynthesis)return alert('Este navegador no puede leer en voz alta.');speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(done?full(c):c.k=='g'?c.q.replace('___','blank'):write?c.q.replace(/\[.*?\]/,'blank'):full(c));u.lang='en-GB';u.rate=r;speechSynthesis.speak(u)};
+ const speak=r=>say(done?full(c):c.k=='g'?c.q.replace('___','blank'):write?c.q.replace(/\[.*?\]/,'blank'):full(c),r);
  const answer=ok=>{done=true;
   const prev=st(c),s=prev?{...prev}:{box:0,ok:0,ko:0,due:day()},d=S.days[day()]||(S.days[day()]={ok:0,ko:0});
   if(!prev)d['new_'+c.k]=(d['new_'+c.k]||0)+1;
@@ -110,6 +123,7 @@ function stats(){
    el('small',{},'Repasos previstos (hoy y 6 días): '+next.join(' · '))),
   box(el('h2',{},'Mazos, del peor al mejor'),...(ranked.length?ranked.map(d=>el('div',{},`${d.n}: ${d.p} %`)):[el('div',{className:'mut'},'Todavía no hay respuestas.')])),
   box(el('h2',{},'Lo que más fallas'),...(hard.length?hard.slice(0,8).map(c=>el('div',{},`${label(c)} (${st(c).ko})`)):[el('div',{className:'mut'},'Sin fallos por ahora.')])),
+  voiceBox(),
   box(el('h2',{},'Ajustes y copia'),el('label',{htmlFor:'goal'},'Tarjetas nuevas al día en cada apartado'),goal,
    btn('Descargar copia del progreso',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:`progreso-endeck-${day()}.json`});a.click()}),
    el('label',{htmlFor:'backup'},'Restaurar una copia'),file))}
