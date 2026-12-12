@@ -16,6 +16,7 @@
 - **Pronunciación** a velocidad normal o lenta, con una voz en inglés del dispositivo que se elige en **Progreso**.
 - **Buscador de listas** por tema, con el número de palabras de cada una. También puedes pegar tus tarjetas.
 - **Tarjetas fiables**: traducciones de diccionario y frases traducidas por personas, sin traducción automática.
+- **Revisor automático**: [LanguageTool](https://languagetool.org) comprueba las frases del diccionario en GitHub Actions y las que pegas en la app.
 - **Dictado**: escucha la frase, escríbela y comprueba palabra por palabra qué has fallado.
 - **Resumen de sesión** con los fallos para repetirlos.
 - **Control de tus tarjetas**: corrige un significado u oculta las que no quieras.
@@ -44,7 +45,7 @@ Es un sitio estático. Se publica con GitHub Pages desde la rama `main`. Tambié
 
 ## Privacidad
 
-El progreso se guarda en el navegador de cada dispositivo y se puede exportar e importar desde **Progreso**. Al buscar listas, el tema puede enviarse a los servicios indicados abajo.
+El progreso se guarda en el navegador de cada dispositivo y se puede exportar e importar desde **Progreso**. Al buscar listas, el tema puede enviarse a los servicios indicados abajo. Las frases que pegas se envían a LanguageTool para revisarlas.
 
 ## Desarrollo
 

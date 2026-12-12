@@ -2,6 +2,8 @@
 
 ## 2026-12-12
 
+- Revisor de gramática automático para las frases.
+- Pausa del hueco más corta.
 - Tarjetas generadas desde un diccionario y frases traducidas por personas; se rehacen las listas automáticas anteriores.
 - El hueco se lee como una pausa.
 - El dictado marca los fallos solo sobre la frase correcta.

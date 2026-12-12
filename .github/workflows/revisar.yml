@@ -1,0 +1,39 @@
+name: Revisar frases
+
+on:
+  push:
+    branches: [main]
+    paths: [data/dic.json, tools/review.py, .github/workflows/revisar.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: revisar-frases
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install language_tool_python==2.9.4
+      - run: python tools/review.py
+      - name: Guardar y publicar los cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name "revisor-endeck"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "Retira las frases con errores detectadas por el revisor"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "No se pudo relanzar GitHub Pages"

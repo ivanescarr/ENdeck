@@ -69,9 +69,9 @@ function say(text,rate){if(!tts)return alert('Este navegador no puede leer en vo
  const turn=++sayTurn;clearTimeout(sayTimer);tts.cancel();
  const parts=(Array.isArray(text)?text:[text]).map(x=>x.trim());
  const next=i=>{if(turn!=sayTurn||i>=parts.length)return;
-  if(!/[a-z]/i.test(parts[i])){sayTimer=setTimeout(()=>next(i+1),i?0:900);return}
+  if(!/[a-z]/i.test(parts[i])){sayTimer=setTimeout(()=>next(i+1),i?0:450);return}
   const u=new SpeechSynthesisUtterance(parts[i]);if(v)u.voice=v;u.lang=v?v.lang.replace('_','-'):'en-GB';u.rate=rate;
-  u.onend=()=>{if(i+1<parts.length)sayTimer=setTimeout(()=>next(i+1),900)};tts.speak(u)};
+  u.onend=()=>{if(i+1<parts.length)sayTimer=setTimeout(()=>next(i+1),450)};tts.speak(u)};
  next(0)}
 function voiceBox(){const list=voices();
  if(!list.length)return box(el('h2',{},'Voz'),el('div',{className:'mut'},NOVOICE));
@@ -212,6 +212,12 @@ async function categories(q){
      out.push(...m.query.categorymembers.map(x=>({w:x.title})));
      next=m.continue?'&cmcontinue='+encodeURIComponent(m.continue.cmcontinue):''}while(next&&out.length<5000);
     if(!out.length)throw 0;return out}}})}
+async function grammarCheck(cards,out){
+ const text=cards.slice(0,40).map(full).join('\n\n');
+ try{const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({language:'en-US',text})});if(!r.ok)throw 0;
+  const found=(await r.json()).matches.filter(m=>['GRAMMAR','TYPOS','CONFUSED_WORDS'].includes(m.rule.category.id));
+  out.append(el('div',{},found.length?'Revisa estas posibles faltas en el inglés:':'Revisión del inglés: sin errores detectados.'),...found.slice(0,8).map(m=>el('small',{},`«${text.slice(m.offset,m.offset+m.length)}»${m.replacements[0]?' → '+m.replacements[0].value:''}`)))
+ }catch(e){out.append(el('small',{},'No se ha podido revisar la gramática ahora.'))}}
 function addView(){
  const search=el('input',{id:'search',type:'search',enterKeyHint:'search',placeholder:'Ej.: comida, deporte, tecnología…'}),results=el('div',{className:'col'}),msg=el('div',{ariaLive:'polite'});
  let turn=0;
@@ -241,7 +247,7 @@ function addView(){
  const name=el('input',{id:'dname',placeholder:'Nombre del mazo'}),paste=el('textarea',{id:'paste',rows:5,placeholder:'Vocabulario: I need to [borrow] it. | tomar prestado | Necesito que me lo prestes.\nGramática: She ___ tea. | drinks | drink,drinking,drank | Presente simple: -s con she.'}),pmsg=el('div',{ariaLive:'polite'});
  const imp=()=>{const{cards,bad}=parse(paste.value);
   if(bad.length||!cards.length){pmsg.textContent=bad.length?'Revisa el formato de las líneas: '+bad.join(', '):'Pega al menos una línea.';return}
-  addDeck(name.value.trim()||'Mazo importado',cards);pmsg.textContent=`Guardadas ${cards.length} tarjetas.`;paste.value=''};
+  addDeck(name.value.trim()||'Mazo importado',cards);pmsg.className='col';pmsg.replaceChildren(el('div',{},`Guardadas ${cards.length} tarjetas.`));paste.value='';grammarCheck(cards,pmsg)};
  $('view').replaceChildren(box(el('h2',{},'Buscar listas'),form),msg,results,
   box(el('h2',{},'Pegar mis tarjetas'),name,el('small',{},'Una por línea. Sirve para vocabulario y gramática.'),paste,btn('Guardar',imp),pmsg),
   ...(S.decks.length?[box(el('h2',{},'Tus mazos'),...S.decks.map((d,i)=>el('div',{className:'row'},el('span',{},`${d.name} (${d.cards.length})`),btn('Borrar',()=>{if(confirm(`¿Borrar «${d.name}»?`)){d.cards.forEach(c=>delete S.cards[c.id]);S.decks.splice(i,1);save();addView()}}))))]:[]));}

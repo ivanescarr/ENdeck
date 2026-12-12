@@ -17,6 +17,7 @@ some any all each every both few more most other such only own same too very one
 nine ten let get got gonna wanna okay hey yeah sir mrs miss mister""".split())
 UNSAFE = re.compile(r"\b(sex\w*|suicid\w*|rape\w*|kill\w*|murder\w*|porn\w*|naked|die[ds]?|dead|death|drugs?|shit|fuck\w*|damn|bitch|"
                     r"hell|ass|nazi\w*|hitler|slave\w*|blood|gun|shot|shoot\w*|abortion|god|jesus|drunk|stupid|idiot|hate[ds]?|fat|ugly)\b", re.I)
+VOSEO = re.compile(r"\b(vos|sos|tenés|podés|querés|sabés|hacés|vení|mirá|contame|decime|andá|che)\b", re.I)
 IRREGULAR = dict(l.split(":") for l in """be:am,is,are,was,were,been,being
 begin:began,begun
 break:broke,broken
@@ -131,6 +132,9 @@ for line in open(f"{src}/sentences.tsv", encoding="utf8"):
     words = en.split()
     if not 4 <= len(words) <= 13 or UNSAFE.search(en) or re.search(r'[\[\]|_"]', en + es): continue
     if int(p[3] or 0) < 5 or int(p[4] or 0) < 5: continue
+    # fuera el voseo y las frases mal puntuadas
+    if VOSEO.search(es) or not en[0].isupper() or en[-1] not in ".?!" or es[-1] not in ".?!…": continue
+    if re.search(r"\s[.,?!]|  ", en + " " + es) or es.count("?") != es.count("¿") or es.count("!") != es.count("¡"): continue
     lemmas = set()
     for tag in p[5].split(" :"):
         parts = tag.lstrip(":").split(",")
