@@ -24,7 +24,7 @@ button[aria-pressed=true],button.main{background:var(--acc);color:var(--on);bord
 mark{background:none;color:var(--acc);border-bottom:3px solid var(--acc)}
 button.ok{border:2px solid var(--ok);color:var(--ok);font-weight:700}button.no{border:2px solid var(--no);color:var(--no)}
 small,.mut{color:var(--mut)}meter{width:100%;height:12px}
-.tabs{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.tabs{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tabs button{padding:10px 2px;font-size:.85rem}
 .diff span{padding:0 3px;border-radius:4px}.diff .good{color:var(--ok)}.diff .bad{color:var(--no);text-decoration:underline wavy}
 .verdict{font-size:1.2rem;font-weight:700}.verdict.good{color:var(--ok)}.verdict.bad{color:var(--no)}
 label.check{display:flex;gap:8px;align-items:center}label.check input{width:auto}
