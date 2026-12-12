@@ -1,0 +1,43 @@
+algorithm|algoritmo|n|This [algorithm] sorts the list very quickly.|Este algoritmo ordena la lista muy rápido.
+array|matriz|n|The function returns an [array] of numbers.|La función devuelve una matriz de números.
+authentication|autenticación|n|[Authentication] failed because the password was wrong.|La autenticación falló porque la contraseña era incorrecta.
+backend|parte del servidor|n|She works on the [backend] of the application.|Ella trabaja en la parte del servidor de la aplicación.
+backup|copia de seguridad|n|Make a [backup] before you update.|Haz una copia de seguridad antes de actualizar.
+bandwidth|ancho de banda|n|Video calls use a lot of [bandwidth].|Las videollamadas consumen mucho ancho de banda.
+browser|navegador|n|Open the page in another [browser].|Abre la página en otro navegador.
+bug|error de programación|n|I found a [bug] in the payment form.|Encontré un error en el formulario de pago.
+build|compilar|v|It takes five minutes to [build] the project.|Se tarda cinco minutos en compilar el proyecto.
+cache|memoria caché|n|Clear the [cache] and reload the page.|Vacía la memoria caché y recarga la página.
+compile|compilar|v|The code does not [compile] on my machine.|El código no compila en mi equipo.
+compliance|cumplimiento normativo|n|The [compliance] team reviewed the contract.|El equipo de cumplimiento revisó el contrato.
+concurrent|simultáneo|adj|The server supports many [concurrent] users.|El servidor admite muchos usuarios simultáneos.
+database|base de datos|n|The [database] stores all the customer records.|La base de datos guarda todos los registros de clientes.
+debug|depurar|v|I spent the morning trying to [debug] this code.|Pasé la mañana intentando depurar este código.
+deploy|desplegar|v|We will [deploy] the new version tonight.|Desplegaremos la nueva versión esta noche.
+deprecated|obsoleto|adj|This method is [deprecated] and will be removed.|Este método está obsoleto y se eliminará.
+encryption|cifrado|n|The messages are protected with [encryption].|Los mensajes están protegidos con cifrado.
+environment|entorno|n|Test it in the staging [environment] first.|Pruébalo primero en el entorno de pruebas.
+feature|funcionalidad|n|Users asked for a new [feature].|Los usuarios pidieron una funcionalidad nueva.
+firewall|cortafuegos|n|The [firewall] is blocking the connection.|El cortafuegos está bloqueando la conexión.
+framework|entorno de desarrollo|n|Which [framework] did you use for the website?|¿Qué entorno de desarrollo usaste para la web?
+frontend|interfaz de usuario|n|The [frontend] looks great on mobile.|La interfaz de usuario se ve genial en el móvil.
+latency|latencia|n|High [latency] makes the game unplayable.|Una latencia alta hace que el juego sea injugable.
+library|biblioteca de código|n|This [library] handles dates for you.|Esta biblioteca de código gestiona las fechas por ti.
+log|registro|n|Check the error [log] to see what happened.|Revisa el registro de errores para ver qué pasó.
+merge|fusionar|v|Please [merge] your branch after the review.|Fusiona tu rama después de la revisión.
+network|red|n|The office [network] is down.|La red de la oficina está caída.
+password|contraseña|n|Never share your [password] with anyone.|No compartas nunca tu contraseña con nadie.
+query|consulta|n|That [query] takes too long to run.|Esa consulta tarda demasiado en ejecutarse.
+release|publicar|v|They plan to [release] the update on Monday.|Piensan publicar la actualización el lunes.
+repository|repositorio|n|Clone the [repository] to your computer.|Clona el repositorio en tu ordenador.
+request|petición|n|The server received the [request].|El servidor recibió la petición.
+scalable|escalable|adj|We need a more [scalable] solution.|Necesitamos una solución más escalable.
+scheduler|planificador|n|The [scheduler] runs the task every night.|El planificador ejecuta la tarea cada noche.
+storage|almacenamiento|n|We are running out of [storage].|Nos estamos quedando sin almacenamiento.
+thread|hilo de ejecución|n|The program creates a new [thread] for each task.|El programa crea un hilo nuevo para cada tarea.
+throughput|rendimiento|n|The change doubled the [throughput] of the system.|El cambio duplicó el rendimiento del sistema.
+upload|subir|v|You can [upload] your photos here.|Puedes subir tus fotos aquí.
+download|descargar|v|Click here to [download] the file.|Haz clic aquí para descargar el archivo.
+variable|variable|n|The [variable] has not been declared.|La variable no se ha declarado.
+vulnerability|vulnerabilidad|n|They fixed a serious security [vulnerability].|Corrigieron una vulnerabilidad de seguridad grave.
+workaround|solución provisional|n|We found a [workaround] until the fix is ready.|Encontramos una solución provisional hasta que esté el arreglo.

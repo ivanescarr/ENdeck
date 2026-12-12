@@ -2,6 +2,9 @@
 
 ## 2026-12-12
 
+- Tarjetas generadas desde un diccionario y frases traducidas por personas; se rehacen las listas automáticas anteriores.
+- El hueco se lee como una pausa.
+- El dictado marca los fallos solo sobre la frase correcta.
 - Buscador de listas por tema, con el número de palabras de cada una.
 - Dictado con corrección palabra por palabra.
 - La pestaña activa se conserva al actualizar la página.

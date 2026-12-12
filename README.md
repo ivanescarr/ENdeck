@@ -15,6 +15,7 @@
 - **Explicación tras responder**: traducción de la frase o regla gramatical, nunca antes.
 - **Pronunciación** a velocidad normal o lenta, con una voz en inglés del dispositivo que se elige en **Progreso**.
 - **Buscador de listas** por tema, con el número de palabras de cada una. También puedes pegar tus tarjetas.
+- **Tarjetas fiables**: traducciones de diccionario y frases traducidas por personas, sin traducción automática.
 - **Dictado**: escucha la frase, escríbela y comprueba palabra por palabra qué has fallado.
 - **Resumen de sesión** con los fallos para repetirlos.
 - **Control de tus tarjetas**: corrige un significado u oculta las que no quieras.
@@ -43,7 +44,7 @@ Es un sitio estático. Se publica con GitHub Pages desde la rama `main`. Tambié
 
 ## Privacidad
 
-El progreso se guarda en el navegador de cada dispositivo y se puede exportar e importar desde **Progreso**. Al crear un mazo desde internet, el tema, las palabras y las frases de ejemplo pueden enviarse a los servicios indicados abajo.
+El progreso se guarda en el navegador de cada dispositivo y se puede exportar e importar desde **Progreso**. Al buscar listas, el tema puede enviarse a los servicios indicados abajo.
 
 ## Desarrollo
 
@@ -55,17 +56,17 @@ python3 -m http.server 8000
 
 Después abre <http://localhost:8000>.
 
-## Servicios externos
+## Datos y servicios
 
-| Servicio | Uso |
+| Fuente | Uso |
 |---|---|
-| [Free Dictionary API](https://dictionaryapi.dev/) | Definiciones y frases de ejemplo |
-| [Wiktionary](https://en.wiktionary.org/) | Listas de palabras por categoría y ejemplos (CC BY-SA) |
-| [FrequencyWords](https://github.com/hermitdave/FrequencyWords) | Lista de palabras por frecuencia (CC BY-SA 4.0) |
-| [geekworm](https://github.com/geekworm/most-frequent-technology-english-words), [awesome-developer-dictionary](https://github.com/ephraimduncan/awesome-developer-dictionary) (MIT) y [dwyl](https://github.com/dwyl/technical-glossary) (GPL-2.0) | Listas técnicas, descargadas al usarlas |
-| [MyMemory](https://mymemory.translated.net/doc/spec.php) | Traducción automática |
+| [Wiktionary](https://en.wiktionary.org/) | Listas por categoría y traducciones |
+| [Tatoeba](https://tatoeba.org/) | Frases de ejemplo traducidas por personas |
+| [FrequencyWords](https://github.com/hermitdave/FrequencyWords) | Orden por frecuencia |
+| [geekworm](https://github.com/geekworm/most-frequent-technology-english-words), [awesome-developer-dictionary](https://github.com/ephraimduncan/awesome-developer-dictionary) y [dwyl](https://github.com/dwyl/technical-glossary) | Listas técnicas |
+| [MyMemory](https://mymemory.translated.net/doc/spec.php) | Traducir al inglés el tema buscado |
 
-Las traducciones automáticas pueden contener errores. Cada servicio tiene sus propias condiciones de uso.
+El diccionario incluido (`data/dic.json`) se regenera con `tools/build_dictionary.py` y tiene [su propia licencia](data/LICENSE.md).
 
 ## Licencia
 
