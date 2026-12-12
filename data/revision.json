@@ -1,0 +1,920 @@
+[
+ {
+  "palabra": "hear",
+  "frase": "I hear he is good at mahjong.",
+  "traduccion": "Oí que él es bueno en el mahjong.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «mahjong»"
+  ]
+ },
+ {
+  "palabra": "whole",
+  "frase": "Yanni ate a whole basket of figs.",
+  "traduccion": "Yanni se comió una cesta entera de higos.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "check",
+  "frase": "Yanni went to check the door.",
+  "traduccion": "Yanni fue a comprobar la puerta.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "important",
+  "frase": "I did what was important to me.",
+  "traduccion": "Hice lo que era importante para mi.",
+  "errores": [
+   "MI_TILDE: «mi»"
+  ]
+ },
+ {
+  "palabra": "fell",
+  "frase": "The lumberjack fell a hectare of forest.",
+  "traduccion": "El leñador taló una hectarea de bosque.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «hectarea»"
+  ]
+ },
+ {
+  "palabra": "pants",
+  "frase": "My pants has a lot of lint.",
+  "traduccion": "Mi pantalón tiene mucha pelusa.",
+  "errores": [
+   "AGREEMENT_SENT_START: «has»"
+  ]
+ },
+ {
+  "palabra": "center",
+  "frase": "New factories and industrial centers were built.",
+  "traduccion": "Se construyeron nuevas fábricas y centros industiales.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «industiales»"
+  ]
+ },
+ {
+  "palabra": "training",
+  "frase": "I ran away from the training camp.",
+  "traduccion": "Huí del campo de entrenamiento.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «Huí»"
+  ]
+ },
+ {
+  "palabra": "female",
+  "frase": "Male deers have horns, but females don't.",
+  "traduccion": "Los ciervos macho tienen cuernos, las hembras no tienen.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «deers have»"
+  ]
+ },
+ {
+  "palabra": "goodness",
+  "frase": "There is no glory where there is not ease, goodness, and truth.",
+  "traduccion": "No existe grandeza donde no hay facilidad, bondad y verdad.",
+  "errores": [
+   "NO_NOT: «not ease»"
+  ]
+ },
+ {
+  "palabra": "horn",
+  "frase": "Male deers have horns, but females don't.",
+  "traduccion": "Los ciervos macho tienen cuernos, las hembras no tienen.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «deers have»"
+  ]
+ },
+ {
+  "palabra": "positive",
+  "frase": "Yanni had a positive experience in Algeria.",
+  "traduccion": "Yanni tuvo una experiencia positiva en Argelia.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "changing",
+  "frase": "Mary likes technopop with very fast, complex, and changing melodies.",
+  "traduccion": "A Mary le gusta el tecnopop con melodías muy rápidas, cambiantes y complejas.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «technopop»",
+   "MORFOLOGIK_RULE_ES: «tecnopop»"
+  ]
+ },
+ {
+  "palabra": "theme",
+  "frase": "What's your favorite TV show theme song?",
+  "traduccion": "¿Cuál es tu tema musical favorito de los programas de tv?",
+  "errores": [
+   "TV: «tv»"
+  ]
+ },
+ {
+  "palabra": "sentence",
+  "frase": "This is not a one word sentence.",
+  "traduccion": "Ésta no es una frase de una sola palabra.",
+  "errores": [
+   "WORD_ESSAY_HYPHEN: «one word»"
+  ]
+ },
+ {
+  "palabra": "chain",
+  "frase": "Yanni took the chain off the door.",
+  "traduccion": "Yanni quitó la cadena de la puerta.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "design",
+  "frase": "Are you suggesting it's a design flaw?",
+  "traduccion": "¿Estás sugeriendo que se trata de un diseño defectuoso?",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «sugeriendo»"
+  ]
+ },
+ {
+  "palabra": "confidence",
+  "frase": "He has a lot of self confidence.",
+  "traduccion": "Tiene mucha confianza en sí mismo.",
+  "errores": [
+   "EN_COMPOUNDS_SELF_CONFIDENCE: «self confidence»"
+  ]
+ },
+ {
+  "palabra": "shoe",
+  "frase": "I have a pebble in my shoe.",
+  "traduccion": "Se me ha metido una piedrita en el zapato.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «piedrita»"
+  ]
+ },
+ {
+  "palabra": "entrance",
+  "frase": "Ziri walked past the entrance at four.",
+  "traduccion": "Ziri pasó por delante de la entrada a las cuatro.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Ziri»",
+   "MORFOLOGIK_RULE_ES: «Ziri»"
+  ]
+ },
+ {
+  "palabra": "pee",
+  "frase": "Yanni was holding in a pee.",
+  "traduccion": "Yanni se estaba aguantando las ganas de orinar.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "financial",
+  "frase": "Liza and Marco have no financial problems.",
+  "traduccion": "Lizza y Marco no tienen problemas financieros.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «Lizza»"
+  ]
+ },
+ {
+  "palabra": "sacred",
+  "frase": "Cats were sacred animals in ancient Egypt.",
+  "traduccion": "Los gatos eran animales sagrados en el antiguo Egipto.",
+  "errores": [
+   "EN_SPECIFIC_CASE: «ancient Egypt»"
+  ]
+ },
+ {
+  "palabra": "skip",
+  "frase": "Click here to skip this ad.",
+  "traduccion": "Haz click aquí para saltar este anuncio.",
+  "errores": [
+   "CLICK_CLIC: «click»"
+  ]
+ },
+ {
+  "palabra": "shark",
+  "frase": "The hammerhead is a type of shark.",
+  "traduccion": "El pez martillo es un tipo de tiburón.",
+  "errores": [
+   "SE_CREO2: «martillo»"
+  ]
+ },
+ {
+  "palabra": "jumping",
+  "frase": "Ski jumping looks scary.",
+  "traduccion": "El salto de esquí da miedito.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «miedito»"
+  ]
+ },
+ {
+  "palabra": "survival",
+  "frase": "Jacoba taught me to make survival igloos.",
+  "traduccion": "Jacoba me enseñó a hacer iglúes de supervivencia.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Jacoba»"
+  ]
+ },
+ {
+  "palabra": "upper",
+  "frase": "I think I'm fluent in Upper Sorbian.",
+  "traduccion": "Creo que domino el alto sorabo.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «sorabo»"
+  ]
+ },
+ {
+  "palabra": "rub",
+  "frase": "Could you rub some suntan lotion on me?",
+  "traduccion": "¿Puedes frotar sobre mi un poco de loción de bronceado?",
+  "errores": [
+   "MI_TILDE: «mi»"
+  ]
+ },
+ {
+  "palabra": "bucket",
+  "frase": "Yanni put the figs in a bucket.",
+  "traduccion": "Yanni puso los higos en un cubo.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "pub",
+  "frase": "Sysko hangs around in secret pubs at night.",
+  "traduccion": "Sysko ronda en bares secretos de noche.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Sysko»",
+   "MORFOLOGIK_RULE_ES: «Sysko»"
+  ]
+ },
+ {
+  "palabra": "click",
+  "frase": "Click here to skip this ad.",
+  "traduccion": "Haz click aquí para saltar este anuncio.",
+  "errores": [
+   "CLICK_CLIC: «click»"
+  ]
+ },
+ {
+  "palabra": "explode",
+  "frase": "The bomb exploded two days ago.",
+  "traduccion": "La bomba explotó hace dos días atrás.",
+  "errores": [
+   "HACE_UN_MES_ATRAS: «hace dos días atrás»"
+  ]
+ },
+ {
+  "palabra": "combination",
+  "frase": "The key combination ctrl-Z undoes your changes.",
+  "traduccion": "La combinación de teclas ctrl-Z deshace los cambios.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «ctrl-Z»",
+   "MORFOLOGIK_RULE_ES: «ctrl»"
+  ]
+ },
+ {
+  "palabra": "cemetery",
+  "frase": "Erkin and I went to the cemetery.",
+  "traduccion": "Erkin y yo fuimos al cementerio.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Erkin»",
+   "MORFOLOGIK_RULE_ES: «Erkin»"
+  ]
+ },
+ {
+  "palabra": "engineering",
+  "frase": "The international space station is an amazing feat of engineering.",
+  "traduccion": "La estación espacial internacional es una gran hazaña de la ingeniería.",
+  "errores": [
+   "EN_SPECIFIC_CASE: «international space station»"
+  ]
+ },
+ {
+  "palabra": "hallway",
+  "frase": "Ziri did some cartwheels in the hallway.",
+  "traduccion": "Ziri dio algunas volteretas en el pasillo.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Ziri»",
+   "MORFOLOGIK_RULE_ES: «Ziri»"
+  ]
+ },
+ {
+  "palabra": "allergic",
+  "frase": "I'm allergic to aspirin, penicillin, and sulfamides.",
+  "traduccion": "Soy alérgica a la aspirina, a la penicilina y a las sulfamidas.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «sulfamides»"
+  ]
+ },
+ {
+  "palabra": "eliminate",
+  "frase": "The plumbing has a water softener to eliminate lime.",
+  "traduccion": "La tubería tiene un descalcificador para eliminar la cal.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «descalcificador»"
+  ]
+ },
+ {
+  "palabra": "trophy",
+  "frase": "He held the trophy up high.",
+  "traduccion": "El levantó el trofeo a lo alto.",
+  "errores": [
+   "EL_TILDE: «El»"
+  ]
+ },
+ {
+  "palabra": "mentally",
+  "frase": "Yanni felt mentally drained.",
+  "traduccion": "Yanni se sintió mentalmente agotado.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "substance",
+  "frase": "This substance is a narcotic if inhaled.",
+  "traduccion": "Esta sustancia es un narcotizante si se inhala.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «narcotizante»"
+  ]
+ },
+ {
+  "palabra": "poster",
+  "frase": "The walls of her room were covered in posters.",
+  "traduccion": "Las paredes de su cuarto estaban cubiertas con pósters.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «pósters»"
+  ]
+ },
+ {
+  "palabra": "tick",
+  "frase": "A tick is a hematophagous mite.",
+  "traduccion": "La garrapata es un ácaro hematófago.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «hematophagous»"
+  ]
+ },
+ {
+  "palabra": "dose",
+  "frase": "Today I recieved the second dose of the vaccine.",
+  "traduccion": "Hoy me vacunan de la segunda dosis.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «recieved»"
+  ]
+ },
+ {
+  "palabra": "prank",
+  "frase": "Yanni wanted to play a prank on Skura.",
+  "traduccion": "Yanni quería hacerle una broma a Skura.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "sabotage",
+  "frase": "Yanni should stop sabotaging his relationship.",
+  "traduccion": "Yanni debería de dejar de sabotear su relación.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "ruler",
+  "frase": "Pharaohs were the rulers of ancient Egypt.",
+  "traduccion": "Los faraones eran los gobernantes del Antiguo Egipto.",
+  "errores": [
+   "EN_SPECIFIC_CASE: «ancient Egypt»"
+  ]
+ },
+ {
+  "palabra": "quantum",
+  "frase": "Quantum physics is too difficult for a mere mortal to understand.",
+  "traduccion": "La física cuántica es demasiado difícil para que lo entienda un simple mortal.",
+  "errores": [
+   "AGREEMENT_SENT_START_2: «is»"
+  ]
+ },
+ {
+  "palabra": "addiction",
+  "frase": "Even during work, I secretly indulge my Internet addiction.",
+  "traduccion": "Aun mientras trabajo me permito secretamente complacer mi adicción a Internet.",
+  "errores": [
+   "AUN2: «Aun»"
+  ]
+ },
+ {
+  "palabra": "gorilla",
+  "frase": "Koko is a female gorilla.",
+  "traduccion": "Koko es una gorila hembra.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Koko»",
+   "MORFOLOGIK_RULE_ES: «Koko»"
+  ]
+ },
+ {
+  "palabra": "scholar",
+  "frase": "Judging from what you say, he must be a great scholar.",
+  "traduccion": "A juzgar por lo que dices, el debe ser un gran erudito.",
+  "errores": [
+   "EL_TILDE: «el»"
+  ]
+ },
+ {
+  "palabra": "pharmacy",
+  "frase": "Yanni's pharmacy opens at 4:00 AM.",
+  "traduccion": "La farmacia de Yanni abre a las cuatro de la madrugada.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "tickle",
+  "frase": "Where did you tickle them?",
+  "traduccion": "¿Dónde les hicistes las cosquillas?",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «hicistes»"
+  ]
+ },
+ {
+  "palabra": "torment",
+  "frase": "The yakuza were tormenting Hiroshi.",
+  "traduccion": "La yakuza estuvo atormentando a Hiroshi.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «yakuza»"
+  ]
+ },
+ {
+  "palabra": "keyboard",
+  "frase": "The Swiss keyboard doesn't have a ß.",
+  "traduccion": "El teclado suizo no tiene ß.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «ß»"
+  ]
+ },
+ {
+  "palabra": "thesis",
+  "frase": "Ziri wrote his thesis about nutrient absorption.",
+  "traduccion": "Ziri escribió su tesis sobre absorción de nutrientes.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Ziri»",
+   "MORFOLOGIK_RULE_ES: «Ziri»"
+  ]
+ },
+ {
+  "palabra": "pharaoh",
+  "frase": "Pharaohs were the rulers of ancient Egypt.",
+  "traduccion": "Los faraones eran los gobernantes del Antiguo Egipto.",
+  "errores": [
+   "EN_SPECIFIC_CASE: «ancient Egypt»"
+  ]
+ },
+ {
+  "palabra": "thigh",
+  "frase": "I envy his calves and thighs; they're so thick and strong.",
+  "traduccion": "Envidio sus pantorillas y muslos; son tan gruesos y fuertes.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «pantorillas»"
+  ]
+ },
+ {
+  "palabra": "flaw",
+  "frase": "Despite her flaws, I'm fond of her.",
+  "traduccion": "A pesar de sus defectos, soy un aficcionado de ella.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «aficcionado»"
+  ]
+ },
+ {
+  "palabra": "intimacy",
+  "frase": "Yanni and Skura want to have moments of intimacy.",
+  "traduccion": "Yanni y Skura quieren tener momentos de intimidad.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "nipple",
+  "frase": "She got her nipples pierced.",
+  "traduccion": "Se puso piercings en los pezones.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «piercings»"
+  ]
+ },
+ {
+  "palabra": "seafood",
+  "frase": "Seafood only tastes good if it's fresh.",
+  "traduccion": "Los mariscos saben rico sólo si están fresquecitos.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «fresquecitos»"
+  ]
+ },
+ {
+  "palabra": "lotion",
+  "frase": "Could you rub some suntan lotion on me?",
+  "traduccion": "¿Puedes frotar sobre mi un poco de loción de bronceado?",
+  "errores": [
+   "MI_TILDE: «mi»"
+  ]
+ },
+ {
+  "palabra": "inhale",
+  "frase": "This substance is a narcotic if inhaled.",
+  "traduccion": "Esta sustancia es un narcotizante si se inhala.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «narcotizante»"
+  ]
+ },
+ {
+  "palabra": "obedient",
+  "frase": "Ziri's dog is very obedient.",
+  "traduccion": "El perro de Ziri es muy obediente.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Ziri»"
+  ]
+ },
+ {
+  "palabra": "dialect",
+  "frase": "Is Gronings a language or dialect?",
+  "traduccion": "¿El groningués es un idioma o un dialecto?",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «groningués»"
+  ]
+ },
+ {
+  "palabra": "raccoon",
+  "frase": "Doraemon can't be a raccoon because, to my knowledge, raccoons aren't blue.",
+  "traduccion": "Doraemon no puede ser un mapache porque, que yo sepa, los mapaches no son azules.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Doraemon»",
+   "MORFOLOGIK_RULE_ES: «Doraemon»"
+  ]
+ },
+ {
+  "palabra": "unnecessarily",
+  "frase": "There is no need to be unnecessarily anxious about the outbreak.",
+  "traduccion": "No es necesario estar innecesariamente anxiosos acerca del brote.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «anxiosos»"
+  ]
+ },
+ {
+  "palabra": "devour",
+  "frase": "Vigilio used to like books and devoured them all day.",
+  "traduccion": "A Vigilio le gustaban los libros, y los devoraba todo el día.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Vigilio»"
+  ]
+ },
+ {
+  "palabra": "bravely",
+  "frase": "The man fought bravely but finally gave in.",
+  "traduccion": "Él hombre luchó valientemente, pero finalmente se dio por vencido.",
+  "errores": [
+   "EL_NO_TILDE: «Él»"
+  ]
+ },
+ {
+  "palabra": "knit",
+  "frase": "She knit him a sweater for his birthday.",
+  "traduccion": "Ella le tejió un suéter por su compleaños.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «compleaños»"
+  ]
+ },
+ {
+  "palabra": "blueberry",
+  "frase": "I love to eat blueberry muffins in the morning!",
+  "traduccion": "¡Me encanta comer muffins de arándanos por la mañana!",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «muffins»"
+  ]
+ },
+ {
+  "palabra": "activist",
+  "frase": "Skura is a gender activist.",
+  "traduccion": "Skura es una activista de género.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Skura»",
+   "MORFOLOGIK_RULE_ES: «Skura»"
+  ]
+ },
+ {
+  "palabra": "caterpillar",
+  "frase": "Davy dropped the caterpillar down Lauretta's neck.",
+  "traduccion": "Davy dejó caer la oruga sobre el cuello de Lauretta.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «Davy»"
+  ]
+ },
+ {
+  "palabra": "sociopath",
+  "frase": "Tucker Carlson is a sociopath.",
+  "traduccion": "Tucker Carlson es un sociópata.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «sociópata»"
+  ]
+ },
+ {
+  "palabra": "ridicule",
+  "frase": "I know that you're trying to ridicule me with these kind of questions.",
+  "traduccion": "Sé que estás intentando ridiculizarme con este tipo de preguntas.",
+  "errores": [
+   "THIS_NNS: «these kind»"
+  ]
+ },
+ {
+  "palabra": "deprive",
+  "frase": "They deprived us from everything necessary.",
+  "traduccion": "Nos privaron de todo lo necesario.",
+  "errores": [
+   "DEPRIVE_FROM_OF: «deprived us from»"
+  ]
+ },
+ {
+  "palabra": "penicillin",
+  "frase": "I'm allergic to aspirin, penicillin, and sulfamides.",
+  "traduccion": "Soy alérgica a la aspirina, a la penicilina y a las sulfamidas.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «sulfamides»"
+  ]
+ },
+ {
+  "palabra": "innovative",
+  "frase": "Campana creates innovative prosthetics for pets without limbs, and even for wild animals.",
+  "traduccion": "Campana crea prótesis innovadoras para mascotas sin extremidades, e incluso para animales salvajes.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Campana»"
+  ]
+ },
+ {
+  "palabra": "measles",
+  "frase": "Love is like the measles; we all have to go through it.",
+  "traduccion": "El amor es como el sarampión. Todos debemos pasar por el.",
+  "errores": [
+   "EL_TILDE: «el»"
+  ]
+ },
+ {
+  "palabra": "seagull",
+  "frase": "Silvestre saw the seagull in the park.",
+  "traduccion": "Silvestre vio la gaviota en el parque.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Silvestre»"
+  ]
+ },
+ {
+  "palabra": "denounce",
+  "frase": "Mary is indefatigable in denouncing the schemes of the world's narco-states.",
+  "traduccion": "Mary es infatigable denunciando los tejemanejes de los narcogobiernos del mundo.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «narco-states»",
+   "MORFOLOGIK_RULE_ES: «narcogobiernos»"
+  ]
+ },
+ {
+  "palabra": "pebble",
+  "frase": "Yanni found a pebble under his bed.",
+  "traduccion": "Yanni encontró un guijarro bajo su cama.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "stutter",
+  "frase": "The newcomer stuttered when he was nervous.",
+  "traduccion": "El recien llegado tartamudeó cuando estaba nervioso.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «recien»"
+  ]
+ },
+ {
+  "palabra": "vinyl",
+  "frase": "The new floorcovering looks like timber but is actually vinyl.",
+  "traduccion": "El nuevo revestimiento del suelo parece madera, pero en realidad es de vinilo.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «floorcovering»"
+  ]
+ },
+ {
+  "palabra": "incomprehensible",
+  "frase": "My cursive is incomprehensible, which is why I print when I write.",
+  "traduccion": "Mi manuscritura es incomprensible, por eso escribo con letra de imprenta.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «manuscritura»"
+  ]
+ },
+ {
+  "palabra": "chlorine",
+  "frase": "Table salt is composed of sodium and chlorine atoms.",
+  "traduccion": "La sal comúnde cocina está compuesta de átomos de sodio y cloro.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «comúnde»"
+  ]
+ },
+ {
+  "palabra": "encyclopedia",
+  "frase": "Yanni sold encyclopedias door to door.",
+  "traduccion": "Yanni vendía enciclopedias casa por casa.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "dissatisfied",
+  "frase": "Yanni was dissatisfied with everything he did.",
+  "traduccion": "Yanni estaba insatisfecho con todo lo que hacía.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "cleanliness",
+  "frase": "He's bananas about cleanliness.",
+  "traduccion": "Está piñado con la limpieza.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «piñado»"
+  ]
+ },
+ {
+  "palabra": "neurologist",
+  "frase": "Yanni is an Algerian certified neurologist.",
+  "traduccion": "Yanni es un neurólogo certificado argelino.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "ADVERB_OR_HYPHENATED_ADJECTIVE: «Algerian certified»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "harpoon",
+  "frase": "Philae's harpoons did not deploy.",
+  "traduccion": "Los arpones de Philae no se desplegaron.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Philae»"
+  ]
+ },
+ {
+  "palabra": "municipality",
+  "frase": "Porsanger is a trilingual municipality.",
+  "traduccion": "Porsanger es un municipio trilingüe.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Porsanger»",
+   "MORFOLOGIK_RULE_ES: «Porsanger»"
+  ]
+ },
+ {
+  "palabra": "mite",
+  "frase": "A tick is a hematophagous mite.",
+  "traduccion": "La garrapata es un ácaro hematófago.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «hematophagous»"
+  ]
+ },
+ {
+  "palabra": "hairpin",
+  "frase": "McGyver was capable of opening a door with a hairpin.",
+  "traduccion": "Mcgyver era capaz de abrir una puerta con una horquilla para el pelo.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «McGyver»",
+   "MORFOLOGIK_RULE_ES: «Mcgyver»"
+  ]
+ },
+ {
+  "palabra": "lumberjack",
+  "frase": "The lumberjack fell a hectare of forest.",
+  "traduccion": "El leñador taló una hectarea de bosque.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «hectarea»"
+  ]
+ },
+ {
+  "palabra": "gull",
+  "frase": "The sea gulls are flying low.",
+  "traduccion": "Las gaviotas están volando bajo.",
+  "errores": [
+   "SEA_COMPOUNDS: «sea gulls»"
+  ]
+ },
+ {
+  "palabra": "skyscraper",
+  "frase": "The skyscraper was built on a solid foundation.",
+  "traduccion": "El rascacielos fue construído sobre una base sólida.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «construído»"
+  ]
+ },
+ {
+  "palabra": "revert",
+  "frase": "The key combination ctrl-Z reverts your changes.",
+  "traduccion": "La combinación de teclas ctrl-Z revierte los cambios.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «ctrl-Z»",
+   "MORFOLOGIK_RULE_ES: «ctrl»"
+  ]
+ },
+ {
+  "palabra": "conspire",
+  "frase": "The world decided to conspire against me.",
+  "traduccion": "El mundo decidió conspirar contra mi.",
+  "errores": [
+   "MI_TILDE: «mi»"
+  ]
+ },
+ {
+  "palabra": "suntan",
+  "frase": "Could you rub some suntan lotion on me?",
+  "traduccion": "¿Puedes frotar sobre mi un poco de loción de bronceado?",
+  "errores": [
+   "MI_TILDE: «mi»"
+  ]
+ },
+ {
+  "palabra": "cremate",
+  "frase": "She cremated him against his wishes.",
+  "traduccion": "Ella lo cremó en contra de su voluntad.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «cremó»"
+  ]
+ },
+ {
+  "palabra": "improvisation",
+  "frase": "Tomasa has a gift for improvisation.",
+  "traduccion": "Tomasa tiene un don para la improvisación.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Tomasa»"
+  ]
+ },
+ {
+  "palabra": "sterilize",
+  "frase": "Yanni has just sterilized his milking bucket.",
+  "traduccion": "Yanni acaba de esterilizar su cubo de ordeñar.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Yanni»",
+   "MORFOLOGIK_RULE_ES: «Yanni»"
+  ]
+ },
+ {
+  "palabra": "emigrate",
+  "frase": "His family emigrated to the United States.",
+  "traduccion": "Su familia emigró a los Estados Unidos.",
+  "errores": [
+   "EMIGRATE_IMMIGRATE_CONFUSION: «emigrated to»"
+  ]
+ },
+ {
+  "palabra": "annually",
+  "frase": "The meeting will be held annually.",
+  "traduccion": "La reunión se dará a lugar anualmente.",
+  "errores": [
+   "DAR_A_LUGAR: «a lugar»"
+  ]
+ },
+ {
+  "palabra": "characterize",
+  "frase": "Góngora's poetry is characterized by erudition and complex sentences.",
+  "traduccion": "La poesía de Góngora se caracteriza por el uso de cultismos y frases complejas.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «Góngora»"
+  ]
+ },
+ {
+  "palabra": "henhouse",
+  "frase": "There are about seventy hens in the henhouse, but only one rooster.",
+  "traduccion": "Hay aproximadamente setenta gallinas en el gallinero, pero solo un gallo.",
+  "errores": [
+   "MORFOLOGIK_RULE_EN_US: «henhouse»"
+  ]
+ },
+ {
+  "palabra": "eucalyptus",
+  "frase": "Among the wind instruments, the aboriginal didgeridoo made of eucalyptus was his favorite.",
+  "traduccion": "De entre los instrumentos de viento, el didgeridoo aborigen hecho de eucaliptos era su favorito.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «didgeridoo»"
+  ]
+ },
+ {
+  "palabra": "soybean",
+  "frase": "The top U.S. export to China was soybeans.",
+  "traduccion": "La principal exportación de los Estados Unidos a China fue soya.",
+  "errores": [
+   "MORFOLOGIK_RULE_ES: «soya»"
+  ]
+ }
+]
