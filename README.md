@@ -15,7 +15,9 @@
 - **Explicación tras responder**: traducción de la frase o regla gramatical, nunca antes.
 - **Pronunciación** a velocidad normal o lenta, con una voz en inglés del dispositivo que se elige en **Progreso**.
 - **Buscador de listas** por tema, con el número de palabras de cada una. También puedes pegar tus tarjetas.
-- **Dictado**: escucha la frase y escríbela.
+- **Dictado**: escucha la frase, escríbela y comprueba palabra por palabra qué has fallado.
+- **Resumen de sesión** con los fallos para repetirlos.
+- **Control de tus tarjetas**: corrige un significado u oculta las que no quieras.
 - **Estadísticas**: aciertos, racha, fallos frecuentes y repasos previstos.
 - **Instalable** en el móvil, con funcionamiento sin conexión tras la primera carga.
 
@@ -34,6 +36,10 @@ She ___ tea. | drinks | drink,drinking,drank | Presente simple: se añade -s con
 ```
 
 El primer formato es de vocabulario y el segundo de gramática (frase, respuesta, opciones incorrectas y explicación).
+
+## Despliegue
+
+Es un sitio estático. Se publica con GitHub Pages desde la rama `main`. También puede importarse en [Vercel](https://vercel.com/new) sin configurar ningún comando de compilación.
 
 ## Privacidad
 

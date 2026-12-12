@@ -24,13 +24,17 @@ button[aria-pressed=true],button.main{background:var(--acc);color:var(--on);bord
 mark{background:none;color:var(--acc);border-bottom:3px solid var(--acc)}
 button.ok{border:2px solid var(--ok);color:var(--ok);font-weight:700}button.no{border:2px solid var(--no);color:var(--no)}
 small,.mut{color:var(--mut)}meter{width:100%;height:12px}
+.tabs{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.diff span{padding:0 3px;border-radius:4px}.diff .good{color:var(--ok)}.diff .bad{color:var(--no);text-decoration:underline wavy}
+.verdict{font-size:1.2rem;font-weight:700}.verdict.good{color:var(--ok)}.verdict.bad{color:var(--no)}
+label.check{display:flex;gap:8px;align-items:center}label.check input{width:auto}
 .days{display:flex;gap:4px;align-items:flex-end;height:80px}.days i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
 </style>
 </head>
 <body>
 <main>
 <h1>ENdeck</h1>
-<nav class="row" id="tabs"><button data-t="v">Vocabulario</button><button data-t="g">Gramática</button><button data-t="add">Añadir</button><button data-t="stats">Progreso</button></nav>
+<nav class="row tabs" id="tabs"><button data-t="v">Vocabulario</button><button data-t="g">Gramática</button><button data-t="add">Añadir</button><button data-t="stats">Progreso</button></nav>
 <div id="view" class="col"></div>
 </main>
 <script>
@@ -42,10 +46,11 @@ const box=(...k)=>el('section',{className:'box'},...k);
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
 const norm=x=>x.trim().toLowerCase().replace(/’/g,"'");
-let S={cards:{},days:{},decks:[],goal:8},tab='v',queue=[];
+let S={cards:{},days:{},decks:[],goal:8,hidden:{},edits:{},auto:true},tab='v',queue=[],session={ok:0,ko:[]};
+const TABS=['v','g','add','stats'];
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('No se ha podido guardar el progreso en este navegador.')}};
-const decks=k=>[...BASE.map((u,i)=>({name:`${i+1}. ${u.n}`,tip:u.tip,cards:u.c})),...S.decks].map(d=>({...d,cards:d.cards.filter(c=>!k||c.k==k)})).filter(d=>d.cards.length);
+const decks=k=>[...BASE.map((u,i)=>({name:`${i+1}. ${u.n}`,tip:u.tip,cards:u.c})),...S.decks].map(d=>({...d,cards:d.cards.filter(c=>(!k||c.k==k)&&!S.hidden[c.id]).map(c=>S.edits[c.id]?{...c,a:S.edits[c.id]}:c)})).filter(d=>d.cards.length);
 const all=k=>decks(k).flatMap(d=>d.cards.map(c=>({...c,deck:d.name,tip:d.tip})));
 const st=c=>S.cards[c.id];
 const word=c=>c.k=='v'?c.q.match(/\[(.*?)\]/)[1]:c.a;
@@ -66,20 +71,29 @@ function voiceBox(){const list=voices();
  const sel=el('select',{id:'voice',onchange:e=>{S.voice=e.target.value;save()}},...list.map(v=>el('option',{value:v.voiceURI,textContent:`${v.name} (${v.lang})`,selected:v.voiceURI==S.voice})));
  return box(el('h2',{},'Voz'),el('label',{htmlFor:'voice'},'Voz en inglés para escuchar las frases'),sel,btn('Probar voz',()=>say('I usually wake up at seven, and then I have a cup of coffee.',1)))}
 if(tts)tts.onvoiceschanged=()=>{if(tab=='stats')stats()};
-function show(t){tab=t;queue=[];for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t==t);
+function show(t){tab=t;queue=[];if(location.hash!='#'+t)history.replaceState(null,'','#'+t);for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t==t);
  if(t=='add')addView();else if(t=='stats')stats();else home(t)}
 $('tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
-function run(list){queue=list;card()}
+function run(list){queue=list;session={ok:0,ko:[]};card()}
+function streakDays(){let n=0;for(let o=S.days[day()]?0:-1;S.days[day(o)];o--)n++;return n}
 function home(k){
- const d=due(k),n=fresh(k);
- const top=box(el('p',{className:'q'},d.length+n.length?`Hoy: ${d.length} para repasar y ${n.length} nuevas`:'Has terminado por hoy'));
+ const d=due(k),n=fresh(k),t=S.days[day()],done=t?t.ok+t.ko:0,streak=streakDays();
+ const top=box(el('p',{className:'q'},d.length+n.length?`Hoy: ${d.length} para repasar y ${n.length} nuevas`:'Has terminado por hoy'),
+  el('small',{},`Racha: ${streak} ${streak==1?'día':'días'} · Respuestas hoy: ${done}`));
  if(d.length+n.length)top.append(btn('Empezar',()=>run([...shuf(d),...n]),'main'));
  if(k=='v')top.append(btn('🎧 Dictado',dictation));
  $('view').replaceChildren(top,...decks(k).map(x=>{const seen=x.cards.filter(st).length;
   return box(el('h2',{},x.name),el('small',{},`${seen} de ${x.cards.length} vistas`),el('meter',{max:x.cards.length,value:seen}),
    btn('Practicar este mazo',()=>run(shuf(x.cards.map(c=>({...c,tip:x.tip}))))))}))}
+const back=()=>show(tab=='g'?'g':'v');
+function summary(){
+ const total=session.ok+session.ko.length;if(!total)return back();
+ const failed=[...new Map(session.ko.map(c=>[c.id,c])).values()];
+ $('view').replaceChildren(box(el('p',{className:'q'},'Sesión terminada'),el('div',{},`${session.ok} aciertos de ${total} respuestas (${Math.round(100*session.ok/total)} %)`),
+  ...(failed.length?[el('h2',{},'Para repasar'),...failed.map(c=>el('div',{},c.k=='v'?`${word(c)} · ${c.a}`:full(c))),btn('Repetir los fallos',()=>run(shuf(failed)),'main')]:[el('div',{},'Sin fallos.')]),
+  btn('Volver',back)))}
 function card(){
- const c=queue.shift();if(!c)return show(tab=='g'?'g':'v');
+ const c=queue.shift();if(!c)return summary();
  const w=word(c),write=c.k=='v'&&st(c)?.box>=2;let done=false;
  const q=el('p',{className:'q',lang:'en'}),area=el('div',{className:'col'}),after=el('div',{className:'col',ariaLive:'polite'});
  if(c.k=='g')q.textContent=c.q;else q.append(c.q.split('[')[0],el('mark',{textContent:write?'_____':w}),c.q.split(']')[1]||'');
@@ -87,14 +101,20 @@ function card(){
  const answer=ok=>{done=true;
   const prev=st(c),s=prev?{...prev}:{box:0,ok:0,ko:0,due:day()},d=S.days[day()]||(S.days[day()]={ok:0,ko:0});
   if(!prev)d['new_'+c.k]=(d['new_'+c.k]||0)+1;
-  if(ok){s.ok++;d.ok++;if(!prev||s.due<=day()){s.box=Math.min(5,s.box+1);s.due=day(GAP[s.box])}}
-  else{s.ko++;d.ko++;s.box=0;s.due=day();queue.splice(3,0,c)}
+  if(ok){s.ok++;d.ok++;session.ok++;if(!prev||s.due<=day()){s.box=Math.min(5,s.box+1);s.due=day(GAP[s.box])}}
+  else{s.ko++;d.ko++;session.ko.push(c);s.box=0;s.due=day();queue.splice(3,0,c)}
   s.last=ok;S.cards[c.id]=s;save();q.textContent=full(c);
-  const why=box(el('strong',{},ok?'Correcto':`La respuesta es «${write||c.k=='g'?w:c.a}»`));
-  if(c.k=='v'){const tr=el('div',{},c.es?`Traducción: ${c.es}`:'');why.append(tr,el('div',{},`${w} = ${c.a}`));if(c.def)why.append(el('small',{lang:'en'},c.def));
-   if(!c.es&&full(c)!=w)translate(full(c)).then(t=>{tr.textContent=`Traducción: ${t}`;const o=S.decks.flatMap(d=>d.cards).find(x=>x.id==c.id);if(o){o.es=t;save()}}).catch(()=>{})}
+  const why=box(el('div',{className:'verdict '+(ok?'good':'bad')},ok?'✓ Correcto':'✗ Incorrecto'));
+  if(!ok)why.append(el('div',{},`La respuesta es «${write||c.k=='g'?w:c.a}»`));
+  const tools=el('div',{className:'row'});
+  if(c.k=='v'){const tr=el('div',{},c.es?`Traducción: ${c.es}`:''),mean=el('div',{},`${w} = ${c.a}`);why.append(tr,mean);if(c.def)why.append(el('small',{lang:'en'},c.def));
+   if(!c.es&&full(c)!=w)translate(full(c)).then(t=>{tr.textContent=`Traducción: ${t}`;const o=S.decks.flatMap(d=>d.cards).find(x=>x.id==c.id);if(o){o.es=t;save()}}).catch(()=>{});
+   tools.append(btn('Corregir significado',()=>{const i=el('input',{value:c.a,ariaLabel:'Significado correcto'});
+    tools.replaceChildren(i,btn('Guardar',()=>{const v=i.value.trim();if(!v)return;S.edits[c.id]=c.a=v;save();mean.textContent=`${w} = ${v}`;tools.replaceChildren(el('small',{},'Guardado.'))},'main'));i.focus()}))}
   else{why.append(el('div',{},c.es));if(c.tip)why.append(el('small',{},c.tip))}
-  const nx=btn('Siguiente',card,'main');after.append(why,el('small',{},'Escucha y repite la frase en voz alta.'),nx);nx.focus({preventScroll:true})};
+  tools.append(btn('No mostrar más',()=>{S.hidden[c.id]=true;queue=queue.filter(x=>x.id!=c.id);save();card()}));
+  if(S.auto&&voices().length)say(full(c),1);
+  const nx=btn('Siguiente',card,'main');after.append(why,el('small',{},'Escucha y repite la frase en voz alta.'),nx,tools);nx.focus({preventScroll:true})};
  let hint;
  if(write){hint=`Escribe en inglés: «${c.a}»`;
   const inp=el('input',{id:'typed',autocomplete:'off',autocapitalize:'off',spellcheck:false,ariaLabel:'Tu respuesta'});
@@ -104,19 +124,21 @@ function card(){
  else{hint=c.k=='g'?'Completa el hueco':'¿Qué significa lo destacado?';
   const wrong=c.w||shuf([...new Set(all('v').map(x=>x.a).filter(a=>a!=c.a))]).slice(0,3);
   area.append(...shuf([c.a,...wrong]).map(o=>{const b=btn(o,()=>{if(done)return;for(const x of area.children){x.disabled=true;if(x.textContent==c.a)x.className='ok'}if(o!=c.a)b.className='no';answer(o==c.a)});return b}))}
- $('view').replaceChildren(box(el('small',{},`${hint} · quedan ${queue.length}`),q,el('div',{className:'row'},btn('🔊 Escuchar',()=>speak(1)),btn('🐢 Despacio',()=>speak(.65))),area),after,btn('Salir',()=>show(tab=='g'?'g':'v')))}
+ $('view').replaceChildren(box(el('small',{},`${hint} · quedan ${queue.length}`),q,el('div',{className:'row'},btn('🔊 Escuchar',()=>speak(1)),btn('🐢 Despacio',()=>speak(.65))),area),after,btn('Terminar',summary))}
+document.addEventListener('keydown',e=>{if(!/^[1-4]$/.test(e.key)||e.target.matches('input,textarea,select'))return;
+ const b=[...document.querySelectorAll('#view .box .col>button')][e.key-1];if(b&&!b.disabled)b.click()});
 function stats(){
  const cs=all(),seen=cs.filter(st);
  const pct=l=>{let o=0,t=0;l.forEach(c=>{const s=st(c);if(s){o+=s.ok;t+=s.ok+s.ko}});return t?Math.round(100*o/t):null};
  const txt=p=>p==null?'sin datos':p+' %';
- let streak=0;for(let o=S.days[day()]?0:-1;S.days[day(o)];o--)streak++;
+ const streak=streakDays();
  const last=[...Array(14)].map((_,i)=>{const x=S.days[day(i-13)];return x?x.ok+x.ko:0}),max=Math.max(1,...last);
  const ranked=decks().map(d=>({n:d.name,p:pct(d.cards)})).filter(d=>d.p!=null).sort((a,b)=>a.p-b.p);
  const hard=seen.filter(c=>st(c).ko).sort((a,b)=>st(b).ko-st(a).ko),failed=seen.filter(c=>st(c).last===false||st(c).ko>st(c).ok);
  const label=c=>c.k=='v'?`${word(c)} · ${c.a}`:`${c.q} → ${c.a}`;
  const next=[...Array(7)].map((_,i)=>seen.filter(c=>i?st(c).due==day(i):st(c).due<=day()).length);
  const goal=el('select',{id:'goal',onchange:e=>{S.goal=+e.target.value;save()}},...[5,8,10,15,20].map(n=>el('option',{value:n,textContent:n,selected:n==S.goal})));
- const file=el('input',{id:'backup',type:'file',accept:'.json',onchange:async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.cards||!r.days||!r.decks)throw 0;if(confirm('Se sustituirá tu progreso actual. ¿Continuar?')){S=r;save();stats()}}catch(x){alert('Ese archivo no es una copia válida.')}}});
+ const file=el('input',{id:'backup',type:'file',accept:'.json',onchange:async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.cards||!r.days||!r.decks)throw 0;if(confirm('Se sustituirá tu progreso actual. ¿Continuar?')){S={goal:8,auto:true,hidden:{},edits:{},...r};save();stats()}}catch(x){alert('Ese archivo no es una copia válida.')}}});
  $('view').replaceChildren(
   box(el('h2',{},'Resumen'),el('div',{},`Vistas: ${seen.length} de ${cs.length}`),el('div',{},`Aprendidas: ${seen.filter(c=>st(c).box>=3).length}`),
    el('div',{},`Acierto en vocabulario: ${txt(pct(all('v')))}`),el('div',{},`Acierto en gramática: ${txt(pct(all('g')))}`),el('div',{},`Días seguidos: ${streak}`),
@@ -127,7 +149,10 @@ function stats(){
   box(el('h2',{},'Lo que más fallas'),...(hard.length?hard.slice(0,8).map(c=>el('div',{},`${label(c)} (${st(c).ko})`)):[el('div',{className:'mut'},'Sin fallos por ahora.')])),
   voiceBox(),
   box(el('h2',{},'Ajustes y copia'),el('label',{htmlFor:'goal'},'Tarjetas nuevas al día en cada apartado'),goal,
-   btn('Descargar copia del progreso',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:`progreso-endeck-${day()}.json`});a.click()}),
+   btn('Descargar copia del progreso',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:`progreso-endeck-${day()}.json`});a.click();S.backup=day();save()}),
+   el('small',{},S.backup?`Última copia: ${S.backup}`:'Aún no has descargado ninguna copia.'),
+   el('label',{className:'check'},el('input',{type:'checkbox',checked:S.auto,onchange:e=>{S.auto=e.target.checked;save()}}),'Leer la frase en voz alta al responder'),
+   ...(Object.keys(S.hidden).length?[btn(`Recuperar tarjetas ocultas (${Object.keys(S.hidden).length})`,()=>{S.hidden={};save();stats()})]:[]),
    el('label',{htmlFor:'backup'},'Restaurar una copia'),file))}
 async function get(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
 async function translate(t,pair='en|es'){const r=await get(`https://api.mymemory.translated.net/get?langpair=${pair}&q=`+encodeURIComponent(t));
@@ -213,16 +238,31 @@ function addView(){
  $('view').replaceChildren(box(el('h2',{},'Buscar listas'),form),el('div',{id:'fill',ariaLive:'polite',textContent:fillMsg}),msg,results,
   box(el('h2',{},'Pegar mis tarjetas'),name,el('small',{},'Una por línea. Sirve para vocabulario y gramática.'),paste,btn('Guardar',imp),pmsg),
   ...(S.decks.length?[box(el('h2',{},'Tus mazos'),...S.decks.map((d,i)=>el('div',{className:'row'},el('span',{},`${d.name} (${d.cards.length}${d.pending?.length?' de '+(d.cards.length+d.pending.length):''})`),btn('Borrar',()=>{if(confirm(`¿Borrar «${d.name}»?`)){d.cards.forEach(c=>delete S.cards[c.id]);S.decks.splice(i,1);save();addView()}}))))]:[]));}
+const SHORT=[[/\bcan't\b/g,'cannot'],[/\bwon't\b/g,'will not'],[/n't\b/g,' not'],[/'m\b/g,' am'],[/'re\b/g,' are'],[/'ve\b/g,' have'],[/'ll\b/g,' will'],[/\b(it|he|she|that|there|what)'s\b/g,'$1 is'],[/\blet's\b/g,'let us']];
+const tokens=x=>SHORT.reduce((t,[a,b])=>t.replace(a,b),norm(x)).replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
+function compare(a,b){const m=[...Array(a.length+1)].map(()=>Array(b.length+1).fill(0));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)m[i][j]=a[i]==b[j]?m[i+1][j+1]+1:Math.max(m[i+1][j],m[i][j+1]);
+ const A=a.map(()=>false),B=b.map(()=>false);let i=0,j=0;
+ while(i<a.length&&j<b.length){if(a[i]==b[j]){A[i++]=true;B[j++]=true}else if(m[i+1][j]>=m[i][j+1])i++;else j++}
+ return{A,B}}
 function dictation(){
- const pool=shuf(all('v').filter(c=>full(c)!=word(c))).sort((a,b)=>!!st(b)-!!st(a)).slice(0,10);
- const step=i=>{const c=pool[i];if(!c)return show('v');
-  const inp=el('textarea',{id:'dict',rows:2,lang:'en',autocapitalize:'off',spellcheck:false,ariaLabel:'Escribe lo que oyes'}),res=el('div',{className:'col',ariaLive:'polite'});
-  const clean=x=>norm(x).replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
-  const check=btn('Comprobar',()=>{check.disabled=true;inp.disabled=true;const ok=clean(inp.value)==clean(full(c));
-   res.replaceChildren(box(el('strong',{},ok?'Correcto':'La frase era:'),el('div',{lang:'en'},full(c)),el('div',{},c.es)),btn('Siguiente',()=>step(i+1),'main'))},'main');
+ const pool=shuf(all('v').filter(c=>full(c)!=word(c))).sort((a,b)=>!!st(b)-!!st(a)).slice(0,10);let good=0;
+ const marked=(w,ok)=>el('div',{className:'diff',lang:'en'},...w.flatMap((x,i)=>[el('span',{className:ok[i]?'good':'bad',textContent:x}),' ']));
+ const step=i=>{const c=pool[i];
+  if(!c)return $('view').replaceChildren(box(el('p',{className:'q'},'Dictado terminado'),el('div',{},`${good} de ${pool.length} frases bien escritas`),btn('Otro dictado',dictation,'main'),btn('Volver',()=>show('v'))));
+  const inp=el('textarea',{id:'dict',rows:2,lang:'en',autocomplete:'off',autocapitalize:'off',spellcheck:false,ariaLabel:'Escribe lo que oyes'}),res=el('div',{className:'col',ariaLive:'polite'});
+  const check=btn('Comprobar',()=>{if(!inp.value.trim()){inp.focus();return}check.disabled=true;inp.disabled=true;
+   const mine=tokens(inp.value),right=tokens(full(c)),{A,B}=compare(mine,right),ok=mine.join(' ')==right.join(' ');if(ok)good++;
+   const why=box(el('div',{className:'verdict '+(ok?'good':'bad')},ok?'✓ Bien escrita':`✗ Mal escrita: ${B.filter(Boolean).length} de ${right.length} palabras bien`));
+   if(!ok)why.append(el('small',{},'Tú has escrito (en rojo, lo que sobra o está mal):'),marked(mine,A),el('small',{},'La frase correcta (en rojo, lo que te faltaba):'),marked(right,B));
+   why.append(el('div',{lang:'en'},full(c)));if(c.es)why.append(el('div',{},`Traducción: ${c.es}`));
+   res.replaceChildren(why,btn('Siguiente',()=>step(i+1),'main'))},'main');
+  inp.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();check.click()}};
   $('view').replaceChildren(box(el('small',{},`Dictado ${i+1} de ${pool.length} · escucha y escribe la frase`),el('div',{className:'row'},btn('🔊 Escuchar',()=>say(full(c),1)),btn('🐢 Despacio',()=>say(full(c),.65))),inp,check),res,btn('Salir',()=>show('v')))};
  step(0)}
-show('v');fillAll();
+navigator.storage?.persist?.().catch(()=>{});
+show(TABS.includes(location.hash.slice(1))?location.hash.slice(1):'v');fillAll();
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!=tab)show(t)});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 </body>
