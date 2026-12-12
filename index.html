@@ -24,6 +24,7 @@ button[aria-pressed=true],button.main{background:var(--acc);color:var(--on);bord
 mark{background:none;color:var(--acc);border-bottom:3px solid var(--acc)}
 button.ok{border:2px solid var(--ok);color:var(--ok);font-weight:700}button.no{border:2px solid var(--no);color:var(--no)}
 small,.mut{color:var(--mut)}meter{width:100%;height:12px}
+.levels button{flex:1;padding:10px 4px;font-size:.9rem}button:disabled{cursor:default;opacity:.6}
 .tabs{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tabs button{padding:10px 2px;font-size:.85rem}
 .diff span{padding:0 3px;border-radius:4px}.diff .good{color:var(--ok)}.diff .bad{color:var(--no);text-decoration:underline wavy}
 .verdict{font-size:1.2rem;font-weight:700}.verdict.good{color:var(--ok)}.verdict.bad{color:var(--no)}
@@ -46,17 +47,35 @@ const box=(...k)=>el('section',{className:'box'},...k);
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
 const norm=x=>x.trim().toLowerCase().replace(/’/g,"'");
-let S={cards:{},days:{},decks:[],goal:8,hidden:{},edits:{},auto:true},tab='v',queue=[],session={ok:0,ko:[]};
+let S={cards:{},days:{},decks:[],goal:8,hidden:{},edits:{},passed:{},auto:true},tab='v',queue=[],session={ok:0,ko:[]};
 const TABS=['v','g','add','stats'];
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('No se ha podido guardar el progreso en este navegador.')}};
-const decks=k=>[...BASE.map((u,i)=>({name:`${i+1}. ${u.n}`,tip:u.tip,cards:u.c})),...S.decks].map(d=>({...d,cards:d.cards.filter(c=>(!k||c.k==k)&&!S.hidden[c.id]).map(c=>S.edits[c.id]?{...c,a:S.edits[c.id]}:c)})).filter(d=>d.cards.length);
+const LEVELS=[{id:'int',n:'Intermedio'},{id:'adv',n:'Avanzado'},{id:'pro',n:'Profesional'}],UNIT=50,SPLIT=[300,2000,3700];
+let units=BASE.map((u,i)=>({lv:0,name:`${i+1}. ${u.n}`,tip:u.tip,cards:u.c}));
+async function buildLevels(){
+ const[dic,grammar]=await Promise.all([dictionary().then(d=>[...d.values()]),get('data/grammar.json')]);
+ const out=units.slice();
+ LEVELS.forEach((l,n)=>{
+  (grammar[l.id]||[]).forEach((u,i)=>out.push({lv:n,name:u.n,tip:u.tip,cards:u.c.map(([q,a,w,es],j)=>({id:`g-${l.id}-${u.n}-${j}`,k:'g',q,a,w,es}))}));
+  const words=dic.slice(SPLIT[n],SPLIT[n+1]);
+  for(let i=0;i*UNIT<words.length;i++)out.push({lv:n,name:`Vocabulario ${i+1}`,cards:words.slice(i*UNIT,(i+1)*UNIT)})});
+ units=out}
+const levelCards=(n,k)=>units.filter(u=>u.lv==n).flatMap(u=>u.cards).filter(c=>c.k==k&&!S.hidden[c.id]);
+function levelState(n,k){const c=levelCards(n,k);return{total:c.length,seen:c.filter(st).length,learned:c.filter(x=>st(x)?.box>=2).length}}
+const passed=(n,k)=>{const x=levelState(n,k);return x.total>0&&x.seen==x.total&&x.learned>=x.total*.8};
+function unlocked(k){let n=0;while(n<LEVELS.length-1&&(S.passed[k+n]||passed(n,k)&&(S.passed[k+n]=true)))n++;return n}
+const decks=k=>[...units,...S.decks].map(d=>({...d,cards:d.cards.filter(c=>(!k||c.k==k)&&!S.hidden[c.id]).map(c=>S.edits[c.id]?{...c,a:S.edits[c.id]}:c)})).filter(d=>d.cards.length);
 const all=k=>[...new Map(decks(k).flatMap(d=>d.cards.map(c=>[c.id,{...c,deck:d.name,tip:d.tip}]))).values()];
 const st=c=>S.cards[c.id];
 const word=c=>c.k=='v'?c.q.match(/\[(.*?)\]/)[1]:c.a;
 const full=c=>c.k=='v'?c.q.replace(/[\[\]]/g,''):c.q.replace('___',c.a).replace(' .','.');
 const due=k=>all(k).filter(c=>st(c)&&st(c).due<=day());
-const fresh=k=>all(k).filter(c=>!st(c)).slice(0,Math.max(0,S.goal-(S.days[day()]?.['new_'+k]||0)));
+function fresh(k){
+ const level=levelCards(unlocked(k),k).filter(c=>!st(c)),own=S.decks.flatMap(d=>d.cards).filter(c=>c.k==k&&!st(c)&&!S.hidden[c.id]),mix=new Map();
+ const tips=new Map(units.flatMap(u=>u.cards.map(c=>[c.id,u.tip])));
+ for(let i=0;i<Math.max(level.length,own.length)&&mix.size<S.goal*2;i++)for(const c of[level[i],own[i]])if(c)mix.set(c.id,{...c,a:S.edits[c.id]||c.a,tip:tips.get(c.id)});
+ return[...mix.values()].slice(0,Math.max(0,S.goal-(S.days[day()]?.['new_'+k]||0)))}
 const tts=window.speechSynthesis;
 const lang=v=>v.lang.replace('_','-').toLowerCase();
 const score=v=>(/natural|neural|premium|enhanced|mejorad/i.test(v.name+v.voiceURI)?8:0)+(/google|siri|daniel|samantha|kate|serena|sonia|libby|ryan/i.test(v.name)?4:0)+(lang(v)=='en-gb'?2:lang(v)=='en-us'?1:0);
@@ -83,6 +102,7 @@ function show(t){tab=t;queue=[];if(location.hash!='#'+t)history.replaceState(nul
 $('tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
 function run(list){queue=list;session={ok:0,ko:[]};card()}
 function streakDays(){let n=0;for(let o=S.days[day()]?0:-1;S.days[day(o)];o--)n++;return n}
+let viewLevel={};
 function home(k){
  const d=due(k),n=fresh(k),t=S.days[day()],done=t?t.ok+t.ko:0,streak=streakDays();
  const top=box(el('p',{className:'q'},d.length+n.length?`Hoy: ${d.length} para repasar y ${n.length} nuevas`:'Has terminado por hoy'),
@@ -90,9 +110,19 @@ function home(k){
  if(d.length+n.length)top.append(btn('Empezar',()=>run([...shuf(d),...n]),'main'));
  if(k=='v')top.append(btn('🎧 Dictado',dictation));
  if(notice)top.append(el('small',{},notice));
- $('view').replaceChildren(top,...decks(k).map(x=>{const seen=x.cards.filter(st).length;
-  return box(el('h2',{},x.name),el('small',{},`${seen} de ${x.cards.length} vistas`),el('meter',{max:x.cards.length,value:seen}),
-   btn('Practicar este mazo',()=>run(shuf(x.cards.map(c=>({...c,tip:x.tip}))))))}))}
+ const top_=unlocked(k),sel=Math.min(viewLevel[k]??top_,top_);save();
+ const levels=LEVELS.map((l,i)=>{const x=levelState(i,k),locked=i>top_;
+  const b=btn(locked?`🔒 ${l.n}`:l.n,()=>{viewLevel[k]=i;home(k)});b.disabled=locked;b.setAttribute('aria-pressed',i==sel);
+  return b});
+ const x=levelState(sel,k),info=box(el('h2',{},`Nivel ${LEVELS[sel].n}`),el('small',{},`${x.seen} de ${x.total} vistas · ${x.learned} aprendidas`),el('meter',{max:x.total||1,value:x.learned}),
+  el('small',{},sel<2?`Para desbloquear ${LEVELS[sel+1].n}: ve todas las tarjetas y aprende el 80 %.`:'Último nivel.'));
+ const unitBox=u=>{const cards=u.cards.filter(c=>!S.hidden[c.id]).map(c=>({...c,a:S.edits[c.id]||c.a,tip:u.tip})),seen=cards.filter(st).length;
+  return box(el('h2',{},u.name),el('small',{},`${seen} de ${cards.length} vistas`),el('meter',{max:cards.length||1,value:seen}),btn('Practicar',()=>run(shuf(cards))))};
+ const mine=units.filter(u=>u.lv==sel&&u.cards.some(c=>c.k==k)),current=mine.find(u=>u.cards.some(c=>!st(c)&&!S.hidden[c.id]))||mine[0];
+ const rest=el('div',{className:'col'}),more=btn(`Ver las ${mine.length} unidades del nivel`,()=>{rest.replaceChildren(...mine.map(unitBox));more.remove()});
+ const own=S.decks.map(d=>({...d,cards:d.cards.filter(c=>c.k==k)})).filter(d=>d.cards.length);
+ $('view').replaceChildren(top,el('div',{className:'row levels'},...levels),info,...(current?[el('h2',{},'Unidad actual'),unitBox(current),more,rest]:[]),
+  ...(own.length?[el('h2',{},'Mis listas'),...own.map(unitBox)]:[]))}
 const back=()=>show(tab=='g'?'g':'v');
 function summary(){
  const total=session.ok+session.ko.length;if(!total)return back();
@@ -146,7 +176,7 @@ function stats(){
  const label=c=>c.k=='v'?`${word(c)} · ${c.a}`:`${c.q} → ${c.a}`;
  const next=[...Array(7)].map((_,i)=>seen.filter(c=>i?st(c).due==day(i):st(c).due<=day()).length);
  const goal=el('select',{id:'goal',onchange:e=>{S.goal=+e.target.value;save()}},...[5,8,10,15,20].map(n=>el('option',{value:n,textContent:n,selected:n==S.goal})));
- const file=el('input',{id:'backup',type:'file',accept:'.json',onchange:async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.cards||!r.days||!r.decks)throw 0;if(confirm('Se sustituirá tu progreso actual. ¿Continuar?')){S={goal:8,auto:true,hidden:{},edits:{},...r};save();stats()}}catch(x){alert('Ese archivo no es una copia válida.')}}});
+ const file=el('input',{id:'backup',type:'file',accept:'.json',onchange:async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.cards||!r.days||!r.decks)throw 0;if(confirm('Se sustituirá tu progreso actual. ¿Continuar?')){S={goal:8,auto:true,hidden:{},edits:{},passed:{},...r};save();stats()}}catch(x){alert('Ese archivo no es una copia válida.')}}});
  $('view').replaceChildren(
   box(el('h2',{},'Resumen'),el('div',{},`Vistas: ${seen.length} de ${cs.length}`),el('div',{},`Aprendidas: ${seen.filter(c=>st(c).box>=3).length}`),
    el('div',{},`Acierto en vocabulario: ${txt(pct(all('v')))}`),el('div',{},`Acierto en gramática: ${txt(pct(all('g')))}`),el('div',{},`Días seguidos: ${streak}`),
@@ -259,7 +289,8 @@ function compare(a,b){const m=[...Array(a.length+1)].map(()=>Array(b.length+1).f
  while(i<a.length&&j<b.length){if(a[i]==b[j]){A[i++]=true;B[j++]=true}else if(m[i+1][j]>=m[i][j+1])i++;else j++}
  return{A,B}}
 function dictation(){
- const pool=shuf(all('v').filter(c=>full(c)!=word(c))).sort((a,b)=>!!st(b)-!!st(a)).slice(0,10);let good=0;
+ const open=new Set([...Array(unlocked('v')+1)].flatMap((_,n)=>levelCards(n,'v')).map(c=>c.id));
+ const pool=shuf(all('v').filter(c=>(st(c)||open.has(c.id))&&full(c)!=word(c)).slice(0,300)).sort((a,b)=>!!st(b)-!!st(a)).slice(0,10);let good=0;
  const step=i=>{const c=pool[i];
   if(!c)return $('view').replaceChildren(box(el('p',{className:'q'},'Dictado terminado'),el('div',{},`${good} de ${pool.length} frases bien escritas`),btn('Otro dictado',dictation,'main'),btn('Volver',()=>show('v'))));
   const inp=el('textarea',{id:'dict',rows:2,lang:'en',autocomplete:'off',autocapitalize:'off',spellcheck:false,ariaLabel:'Escribe lo que oyes'}),res=el('div',{className:'col',ariaLive:'polite'});
@@ -274,7 +305,8 @@ function dictation(){
   $('view').replaceChildren(box(el('small',{},`Dictado ${i+1} de ${pool.length} · escucha y escribe la frase`),el('div',{className:'row'},btn('🔊 Escuchar',()=>say(full(c),1)),btn('🐢 Despacio',()=>say(full(c),.65))),inp,check),res,btn('Salir',()=>show('v')))};
  step(0)}
 navigator.storage?.persist?.().catch(()=>{});
-show(TABS.includes(location.hash.slice(1))?location.hash.slice(1):'v');migrate().catch(()=>{});
+$('view').textContent='Cargando…';
+buildLevels().catch(()=>{notice='No se ha podido cargar el contenido completo. Abre la app con conexión.'}).then(()=>{show(TABS.includes(location.hash.slice(1))?location.hash.slice(1):tab);migrate().catch(()=>{})});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&t!=tab)show(t)});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>

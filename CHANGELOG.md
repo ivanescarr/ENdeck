@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Tres niveles con desbloqueo progresivo y gramática nueva.
 - Revisor de gramática automático para las frases.
 - Pausa del hueco más corta.
 - Tarjetas generadas desde un diccionario y frases traducidas por personas; se rehacen las listas automáticas anteriores.

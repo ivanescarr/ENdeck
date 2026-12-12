@@ -10,18 +10,25 @@ permissions:
   contents: write
   pages: write
 
-concurrency: revisar-frases
+concurrency:
+  group: revisar-frases
+  cancel-in-progress: true
 
 jobs:
   revisar:
     runs-on: ubuntu-latest
+    # un fallo no marca la ejecución en rojo ni envía correos
+    continue-on-error: true
+    timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install language_tool_python==2.9.4
@@ -35,5 +42,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git commit -m "Retira las frases con errores detectadas por el revisor"
+          git pull --rebase
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "No se pudo relanzar GitHub Pages"

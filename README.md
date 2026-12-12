@@ -10,7 +10,8 @@
 
 ## Características
 
-- **Vocabulario y gramática** en apartados separados, con 8 lecciones incluidas.
+- **Vocabulario y gramática** en apartados separados, organizados en tres niveles.
+- **Niveles**: Intermedio, Avanzado y Profesional; cada uno se desbloquea al completar el anterior.
 - **Repaso espaciado**: cada acierto aleja el siguiente repaso y cada fallo lo devuelve al principio.
 - **Explicación tras responder**: traducción de la frase o regla gramatical, nunca antes.
 - **Pronunciación** a velocidad normal o lenta, con una voz en inglés del dispositivo que se elige en **Progreso**.
