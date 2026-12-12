@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inglés en contexto</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f5fd1">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--fg:#14233a;--mut:#5a6b84;--acc:#1f5fd1;--ok:#137a4b;--no:#b4302f;--line:#cfdae8;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1724;--card:#19243a;--fg:#e8eef8;--mut:#9fb0c9;--acc:#86b0ff;--ok:#62d39c;--no:#ff8f8a;--line:#31415e;--on:#0f1724;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px;display:grid;gap:14px}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:6px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.col{display:grid;gap:10px}
+button,input,textarea,select{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);min-width:0;box-sizing:border-box}
+input,textarea,select{width:100%}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--acc)}
+button[aria-pressed=true],button.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;min-width:0}
+.q{font:1.4rem/1.4 Georgia,serif;margin:0}
+mark{background:none;color:var(--acc);border-bottom:3px solid var(--acc)}
+button.ok{border:2px solid var(--ok);color:var(--ok);font-weight:700}button.no{border:2px solid var(--no);color:var(--no)}
+small,.mut{color:var(--mut)}meter{width:100%;height:12px}
+.days{display:flex;gap:4px;align-items:flex-end;height:80px}.days i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Inglés en contexto</h1>
+<nav class="row" id="tabs"><button data-t="v">Vocabulario</button><button data-t="g">Gramática</button><button data-t="add">Añadir</button><button data-t="stats">Progreso</button></nav>
+<div id="view" class="col"></div>
+</main>
+<script>
+const BASE=[{"n": "Día a día", "c": [{"id": "u1v0", "k": "v", "q": "I usually [wake up] at seven.", "a": "despertarme", "es": "Normalmente me despierto a las siete."}, {"id": "u1v1", "k": "v", "q": "She [commutes] by bus every day.", "a": "va al trabajo", "es": "Va al trabajo en autobús todos los días."}, {"id": "u1v2", "k": "v", "q": "I need to [run some errands].", "a": "hacer unos recados", "es": "Necesito hacer unos recados."}, {"id": "u1v3", "k": "v", "q": "We [share] the housework.", "a": "compartimos", "es": "Compartimos las tareas de casa."}, {"id": "u1v4", "k": "v", "q": "I'm [running late] again.", "a": "con retraso", "es": "Voy con retraso otra vez."}, {"id": "u1v5", "k": "v", "q": "He [tends to] skip breakfast.", "a": "suele", "es": "Suele saltarse el desayuno."}, {"id": "u1v6", "k": "v", "q": "Can you [pick up] some bread?", "a": "comprar de paso", "es": "¿Puedes coger pan de camino?"}, {"id": "u1v7", "k": "v", "q": "I'm [exhausted] after work.", "a": "agotado", "es": "Estoy agotado después de trabajar."}, {"id": "u1g0", "k": "g", "q": "She ___ coffee every morning.", "a": "drinks", "w": ["drink", "is drinking", "drinking"], "es": "Hábito: presente simple. Con he, she, it se añade -s."}, {"id": "u1g1", "k": "g", "q": "Be quiet, please. I ___ .", "a": "am working", "w": ["work", "have worked", "working"], "es": "Algo que pasa ahora mismo: present continuous."}, {"id": "u1g2", "k": "g", "q": "___ you like cooking?", "a": "Do", "w": ["Are", "Does", "Is"], "es": "Preguntas en presente simple con you: do."}, {"id": "u1g3", "k": "g", "q": "He ___ not eat meat.", "a": "does", "w": ["do", "is", "has"], "es": "Negación en presente simple con he: does not."}], "tip": "Presente simple para hábitos y hechos (añade -s con he, she, it; preguntas y negaciones con do/does). Present continuous (am/is/are + -ing) para lo que pasa ahora."}, {"n": "Contar el pasado", "c": [{"id": "u2v0", "k": "v", "q": "We [ended up] staying at home.", "a": "acabamos", "es": "Acabamos quedándonos en casa."}, {"id": "u2v1", "k": "v", "q": "I [came across] an old photo.", "a": "me encontré (por casualidad)", "es": "Me encontré con una foto antigua."}, {"id": "u2v2", "k": "v", "q": "She [grew up] in a small village.", "a": "creció", "es": "Creció en un pueblo pequeño."}, {"id": "u2v3", "k": "v", "q": "I [used to] play football.", "a": "solía", "es": "Antes jugaba al fútbol."}, {"id": "u2v4", "k": "v", "q": "He [turned down] the offer.", "a": "rechazó", "es": "Rechazó la oferta."}, {"id": "u2v5", "k": "v", "q": "They [set off] early.", "a": "salieron (de viaje)", "es": "Salieron temprano."}, {"id": "u2v6", "k": "v", "q": "I [realised] I had no keys.", "a": "me di cuenta de", "es": "Me di cuenta de que no tenía llaves."}, {"id": "u2v7", "k": "v", "q": "The flight was [delayed].", "a": "retrasado", "es": "El vuelo se retrasó."}, {"id": "u2g0", "k": "g", "q": "Yesterday we ___ the report.", "a": "sent", "w": ["have sent", "send", "sending"], "es": "Momento terminado (yesterday): past simple."}, {"id": "u2g1", "k": "g", "q": "I ___ TV when you called.", "a": "was watching", "w": ["watched", "am watching", "have watched"], "es": "Acción en curso interrumpida: past continuous."}, {"id": "u2g2", "k": "g", "q": "When I arrived, they ___ already left.", "a": "had", "w": ["have", "were", "did"], "es": "Past perfect: ocurrió antes de otra acción pasada."}, {"id": "u2g3", "k": "g", "q": "___ you go out last night?", "a": "Did", "w": ["Do", "Were", "Have"], "es": "Preguntas en past simple: did + verbo base."}], "tip": "Past simple (-ed o forma irregular) para hechos terminados. Past continuous (was/were + -ing) para acciones en curso. Past perfect (had + participio) para lo anterior a otro pasado."}, {"n": "Trabajo en equipo", "c": [{"id": "u3v0", "k": "v", "q": "We need to [meet the deadline].", "a": "cumplir el plazo", "es": "Tenemos que cumplir el plazo."}, {"id": "u3v1", "k": "v", "q": "I'll [keep you posted].", "a": "mantenerte informado", "es": "Te mantendré informado."}, {"id": "u3v2", "k": "v", "q": "Can you [take over] this task?", "a": "hacerte cargo de", "es": "¿Puedes hacerte cargo de esta tarea?"}, {"id": "u3v3", "k": "v", "q": "She [is in charge of] testing.", "a": "se encarga de", "es": "Se encarga de las pruebas."}, {"id": "u3v4", "k": "v", "q": "We're [behind schedule].", "a": "con retraso sobre lo previsto", "es": "Vamos con retraso sobre lo previsto."}, {"id": "u3v5", "k": "v", "q": "Let's [follow up] next week.", "a": "hacer seguimiento", "es": "Hagamos seguimiento la semana que viene."}, {"id": "u3v6", "k": "v", "q": "I have a heavy [workload].", "a": "carga de trabajo", "es": "Tengo mucha carga de trabajo."}, {"id": "u3v7", "k": "v", "q": "He gave me useful [feedback].", "a": "comentarios sobre mi trabajo", "es": "Me dio comentarios útiles."}, {"id": "u3g0", "k": "g", "q": "I ___ here since 2024.", "a": "have worked", "w": ["work", "am working", "worked"], "es": "Con since se usa present perfect: empezó antes y sigue."}, {"id": "u3g1", "k": "g", "q": "I've known him ___ two years.", "a": "for", "w": ["since", "during", "from"], "es": "For + duración; since + punto de inicio."}, {"id": "u3g2", "k": "g", "q": "Have you finished ___ ?", "a": "yet", "w": ["already", "still", "since"], "es": "Yet va al final en preguntas y negaciones."}, {"id": "u3g3", "k": "g", "q": "I have ___ seen that error.", "a": "never", "w": ["ever", "yet", "not"], "es": "Never ya es negativo y va entre have y el participio."}], "tip": "Present perfect (have/has + participio) une el pasado con el presente. Se usa con for, since, already, yet, ever y never."}, {"n": "Planes y futuro", "c": [{"id": "u4v0", "k": "v", "q": "I'm [looking forward to] the trip.", "a": "tengo ganas de", "es": "Tengo ganas del viaje."}, {"id": "u4v1", "k": "v", "q": "We had to [call off] the party.", "a": "cancelar", "es": "Tuvimos que cancelar la fiesta."}, {"id": "u4v2", "k": "v", "q": "Let's [put off] the visit.", "a": "aplazar", "es": "Aplacemos la visita."}, {"id": "u4v3", "k": "v", "q": "I can't [afford] a new car.", "a": "permitirme", "es": "No puedo permitirme un coche nuevo."}, {"id": "u4v4", "k": "v", "q": "We should [book] in advance.", "a": "reservar", "es": "Deberíamos reservar con antelación."}, {"id": "u4v5", "k": "v", "q": "I'm [saving up] for a house.", "a": "ahorrando", "es": "Estoy ahorrando para una casa."}, {"id": "u4v6", "k": "v", "q": "Are you [available] on Friday?", "a": "disponible", "es": "¿Estás disponible el viernes?"}, {"id": "u4v7", "k": "v", "q": "I'll [drop by] this evening.", "a": "pasarme", "es": "Me pasaré esta tarde."}, {"id": "u4g0", "k": "g", "q": "Look at those clouds. It ___ rain.", "a": "is going to", "w": ["will to", "goes to", "is going"], "es": "Predicción con pruebas a la vista: be going to."}, {"id": "u4g1", "k": "g", "q": "The phone's ringing. I ___ get it.", "a": "will", "w": ["am going", "going to", "would"], "es": "Decisión tomada en el momento: will."}, {"id": "u4g2", "k": "g", "q": "I ___ the dentist at five tomorrow.", "a": "am seeing", "w": ["see will", "saw", "have seen"], "es": "Cita ya concertada: present continuous."}, {"id": "u4g3", "k": "g", "q": "By June, I ___ finished the course.", "a": "will have", "w": ["will", "have", "am"], "es": "Algo que estará terminado en un momento futuro: will have + participio."}], "tip": "Will para decisiones del momento, be going to para intenciones y predicciones visibles, present continuous para citas fijadas."}, {"n": "Tecnología", "c": [{"id": "u5v0", "k": "v", "q": "We will [deploy] the update tonight.", "a": "desplegar", "es": "Desplegaremos la actualización esta noche."}, {"id": "u5v1", "k": "v", "q": "The server [crashed] during the demo.", "a": "se cayó", "es": "El servidor se cayó en la demo."}, {"id": "u5v2", "k": "v", "q": "This change might [break] the build.", "a": "romper", "es": "Este cambio podría romper la compilación."}, {"id": "u5v3", "k": "v", "q": "Can you [troubleshoot] the issue?", "a": "diagnosticar y resolver", "es": "¿Puedes diagnosticar el problema?"}, {"id": "u5v4", "k": "v", "q": "We should [roll back] the release.", "a": "revertir", "es": "Deberíamos revertir la versión."}, {"id": "u5v5", "k": "v", "q": "It can't [handle] so many requests.", "a": "soportar", "es": "No soporta tantas peticiones."}, {"id": "u5v6", "k": "v", "q": "The client wants a new [feature].", "a": "funcionalidad", "es": "El cliente quiere una funcionalidad nueva."}, {"id": "u5v7", "k": "v", "q": "There's a [workaround] for now.", "a": "solución provisional", "es": "De momento hay una solución provisional."}, {"id": "u5g0", "k": "g", "q": "The bug ___ yesterday.", "a": "was fixed", "w": ["has fixed", "fixed", "was fix"], "es": "Pasiva en pasado: was + participio."}, {"id": "u5g1", "k": "g", "q": "The data ___ every night.", "a": "is backed up", "w": ["backs up", "is backing", "backed up is"], "es": "Pasiva en presente: is + participio."}, {"id": "u5g2", "k": "g", "q": "The system has ___ updated.", "a": "been", "w": ["be", "being", "was"], "es": "Pasiva en present perfect: has been + participio."}, {"id": "u5g3", "k": "g", "q": "The issue is ___ investigated.", "a": "being", "w": ["been", "be", "to"], "es": "Pasiva en curso: is being + participio."}], "tip": "Pasiva: be en el tiempo que toque + participio. Importa la acción más que quién la hace."}, {"n": "Reuniones", "c": [{"id": "u6v0", "k": "v", "q": "Could you [go over] that again?", "a": "repasar", "es": "¿Puedes repasar eso otra vez?"}, {"id": "u6v1", "k": "v", "q": "I'd like to [bring up] a point.", "a": "sacar (un tema)", "es": "Me gustaría sacar un tema."}, {"id": "u6v2", "k": "v", "q": "Sorry, I didn't [catch] that.", "a": "pillar, entender", "es": "Perdona, no he pillado eso."}, {"id": "u6v3", "k": "v", "q": "Let's [wrap up] the meeting.", "a": "terminar", "es": "Vamos a terminar la reunión."}, {"id": "u6v4", "k": "v", "q": "I [agree] with you.", "a": "estoy de acuerdo", "es": "Estoy de acuerdo contigo."}, {"id": "u6v5", "k": "v", "q": "We need to [figure out] the cause.", "a": "averiguar", "es": "Tenemos que averiguar la causa."}, {"id": "u6v6", "k": "v", "q": "Can we [move on]?", "a": "pasar al siguiente tema", "es": "¿Podemos pasar al siguiente tema?"}, {"id": "u6v7", "k": "v", "q": "I'll [get back to] you tomorrow.", "a": "responderte", "es": "Te respondo mañana."}, {"id": "u6g0", "k": "g", "q": "You ___ wear a suit; it's optional.", "a": "don't have to", "w": ["mustn't", "can't", "haven't to"], "es": "Don't have to = no hace falta. Mustn't = prohibido."}, {"id": "u6g1", "k": "g", "q": "___ you send me the file, please?", "a": "Could", "w": ["Must", "Should", "May"], "es": "Could you...? es una petición educada."}, {"id": "u6g2", "k": "g", "q": "You ___ talk to your manager. It's a good idea.", "a": "should", "w": ["must to", "would", "can to"], "es": "Consejo: should + verbo sin to."}, {"id": "u6g3", "k": "g", "q": "He isn't here. He ___ be ill.", "a": "might", "w": ["must to", "should to", "can to"], "es": "Posibilidad: might + verbo base."}], "tip": "Los modales (can, could, should, might, must) van seguidos del verbo base sin to."}, {"n": "Hipótesis", "c": [{"id": "u7v0", "k": "v", "q": "It [depends on] the budget.", "a": "depende de", "es": "Depende del presupuesto."}, {"id": "u7v1", "k": "v", "q": "[Unless] we hurry, we'll miss it.", "a": "a menos que", "es": "A menos que nos demos prisa, lo perderemos."}, {"id": "u7v2", "k": "v", "q": "Take a map [in case] you get lost.", "a": "por si", "es": "Lleva un mapa por si te pierdes."}, {"id": "u7v3", "k": "v", "q": "I'd [rather] stay in.", "a": "preferiría", "es": "Preferiría quedarme en casa."}, {"id": "u7v4", "k": "v", "q": "[Otherwise], we'll have to wait.", "a": "si no", "es": "Si no, tendremos que esperar."}, {"id": "u7v5", "k": "v", "q": "[Although] it was late, we stayed.", "a": "aunque", "es": "Aunque era tarde, nos quedamos."}, {"id": "u7v6", "k": "v", "q": "I doubt it will [happen].", "a": "ocurra", "es": "Dudo que ocurra."}, {"id": "u7v7", "k": "v", "q": "It's [worth] trying.", "a": "vale la pena", "es": "Vale la pena intentarlo."}, {"id": "u7g0", "k": "g", "q": "If it rains, we ___ at home.", "a": "will stay", "w": ["would stay", "stayed", "stays"], "es": "Primer condicional: if + presente, will + verbo."}, {"id": "u7g1", "k": "g", "q": "If I had more time, I ___ more.", "a": "would read", "w": ["will read", "read", "had read"], "es": "Segundo condicional: if + pasado, would + verbo."}, {"id": "u7g2", "k": "g", "q": "If I ___ you, I'd accept.", "a": "were", "w": ["am", "will be", "have been"], "es": "Consejo hipotético: If I were you."}, {"id": "u7g3", "k": "g", "q": "If we had left earlier, we ___ arrived on time.", "a": "would have", "w": ["will have", "had", "would"], "es": "Tercer condicional: if + had, would have + participio."}], "tip": "Condicionales: 1º if + presente, will. 2º if + pasado, would. 3º if + had + participio, would have + participio."}, {"n": "Opinar y comparar", "c": [{"id": "u8v0", "k": "v", "q": "I'm [fed up with] the noise.", "a": "harto de", "es": "Estoy harto del ruido."}, {"id": "u8v1", "k": "v", "q": "She's really [good at] explaining.", "a": "se le da bien", "es": "Se le da muy bien explicar."}, {"id": "u8v2", "k": "v", "q": "It's [quite] expensive.", "a": "bastante", "es": "Es bastante caro."}, {"id": "u8v3", "k": "v", "q": "[Actually], I disagree.", "a": "en realidad", "es": "En realidad, no estoy de acuerdo."}, {"id": "u8v4", "k": "v", "q": "It will [affect] everyone.", "a": "afectar", "es": "Afectará a todos."}, {"id": "u8v5", "k": "v", "q": "I [managed] to finish it.", "a": "conseguí", "es": "Conseguí terminarlo."}, {"id": "u8v6", "k": "v", "q": "Please [avoid] interrupting.", "a": "evita", "es": "Por favor, evita interrumpir."}, {"id": "u8v7", "k": "v", "q": "I don't want to [give up].", "a": "rendirme", "es": "No quiero rendirme."}, {"id": "u8g0", "k": "g", "q": "I enjoy ___ series in English.", "a": "watching", "w": ["to watch", "watch", "watched"], "es": "Enjoy va seguido de -ing."}, {"id": "u8g1", "k": "g", "q": "We decided ___ the meeting.", "a": "to cancel", "w": ["cancelling", "cancel", "cancelled"], "es": "Decide va seguido de to + verbo."}, {"id": "u8g2", "k": "g", "q": "I'm not used to ___ in English.", "a": "speaking", "w": ["speak", "spoke", "spoken"], "es": "Be used to va seguido de -ing."}, {"id": "u8g3", "k": "g", "q": "This is ___ than I expected.", "a": "easier", "w": ["more easy", "easiest", "the easier"], "es": "Adjetivos cortos: comparativo con -er."}], "tip": "Tras enjoy y tras preposiciones va -ing; tras decide o want va to + verbo. Comparativo: adjetivo corto + -er, largo con more."}],GAP=[0,1,3,7,16,35],KEY='ingles-web';
+const $=i=>document.getElementById(i);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const btn=(textContent,onclick,className='')=>el('button',{type:'button',textContent,onclick,className});
+const box=(...k)=>el('section',{className:'box'},...k);
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
+const norm=x=>x.trim().toLowerCase().replace(/’/g,"'");
+let S={cards:{},days:{},decks:[],goal:8},tab='v',queue=[];
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('No se ha podido guardar el progreso en este navegador.')}};
+const decks=k=>[...BASE.map((u,i)=>({name:`${i+1}. ${u.n}`,tip:u.tip,cards:u.c})),...S.decks].map(d=>({...d,cards:d.cards.filter(c=>!k||c.k==k)})).filter(d=>d.cards.length);
+const all=k=>decks(k).flatMap(d=>d.cards.map(c=>({...c,deck:d.name,tip:d.tip})));
+const st=c=>S.cards[c.id];
+const word=c=>c.k=='v'?c.q.match(/\[(.*?)\]/)[1]:c.a;
+const full=c=>c.k=='v'?c.q.replace(/[\[\]]/g,''):c.q.replace('___',c.a).replace(' .','.');
+const due=k=>all(k).filter(c=>st(c)&&st(c).due<=day());
+const fresh=k=>all(k).filter(c=>!st(c)).slice(0,Math.max(0,S.goal-(S.days[day()]?.['new_'+k]||0)));
+function show(t){tab=t;queue=[];for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t==t);
+ if(t=='add')addView();else if(t=='stats')stats();else home(t)}
+$('tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+function run(list){queue=list;card()}
+function home(k){
+ const d=due(k),n=fresh(k);
+ const top=box(el('p',{className:'q'},d.length+n.length?`Hoy: ${d.length} para repasar y ${n.length} nuevas`:'Has terminado por hoy'));
+ if(d.length+n.length)top.append(btn('Empezar',()=>run([...shuf(d),...n]),'main'));
+ $('view').replaceChildren(top,...decks(k).map(x=>{const seen=x.cards.filter(st).length;
+  return box(el('h2',{},x.name),el('small',{},`${seen} de ${x.cards.length} vistas`),el('meter',{max:x.cards.length,value:seen}),
+   btn('Practicar este mazo',()=>run(shuf(x.cards.map(c=>({...c,tip:x.tip}))))))}))}
+function card(){
+ const c=queue.shift();if(!c)return show(tab=='g'?'g':'v');
+ const w=word(c),write=c.k=='v'&&st(c)?.box>=2;let done=false;
+ const q=el('p',{className:'q',lang:'en'}),area=el('div',{className:'col'}),after=el('div',{className:'col',ariaLive:'polite'});
+ if(c.k=='g')q.textContent=c.q;else q.append(c.q.split('[')[0],el('mark',{textContent:write?'_____':w}),c.q.split(']')[1]||'');
+ const speak=r=>{if(!window.speechSynthesis)return alert('Este navegador no puede leer en voz alta.');speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(done?full(c):c.k=='g'?c.q.replace('___','blank'):write?c.q.replace(/\[.*?\]/,'blank'):full(c));u.lang='en-GB';u.rate=r;speechSynthesis.speak(u)};
+ const answer=ok=>{done=true;
+  const prev=st(c),s=prev?{...prev}:{box:0,ok:0,ko:0,due:day()},d=S.days[day()]||(S.days[day()]={ok:0,ko:0});
+  if(!prev)d['new_'+c.k]=(d['new_'+c.k]||0)+1;
+  if(ok){s.ok++;d.ok++;if(!prev||s.due<=day()){s.box=Math.min(5,s.box+1);s.due=day(GAP[s.box])}}
+  else{s.ko++;d.ko++;s.box=0;s.due=day();queue.splice(3,0,c)}
+  s.last=ok;S.cards[c.id]=s;save();q.textContent=full(c);
+  const why=box(el('strong',{},ok?'Correcto':`La respuesta es «${write||c.k=='g'?w:c.a}»`));
+  if(c.k=='v'){why.append(el('div',{},`Traducción: ${c.es}`),el('div',{},`${w} = ${c.a}`));if(c.def)why.append(el('small',{lang:'en'},c.def))}
+  else{why.append(el('div',{},c.es));if(c.tip)why.append(el('small',{},c.tip))}
+  const nx=btn('Siguiente',card,'main');after.append(why,el('small',{},'Escucha y repite la frase en voz alta.'),nx);nx.focus({preventScroll:true})};
+ let hint;
+ if(write){hint=`Escribe en inglés: «${c.a}»`;
+  const inp=el('input',{id:'typed',autocomplete:'off',autocapitalize:'off',spellcheck:false,ariaLabel:'Tu respuesta'});
+  const go=ok=>{if(done)return;inp.disabled=true;answer(ok)};
+  inp.onkeydown=e=>{if(e.key=='Enter'&&inp.value.trim()){e.preventDefault();go(norm(inp.value)==norm(w))}};
+  area.append(inp,btn('Comprobar',()=>inp.value.trim()&&go(norm(inp.value)==norm(w))),btn('No lo sé',()=>go(false)))}
+ else{hint=c.k=='g'?'Completa el hueco':'¿Qué significa lo destacado?';
+  const wrong=c.w||shuf([...new Set(all('v').map(x=>x.a).filter(a=>a!=c.a))]).slice(0,3);
+  area.append(...shuf([c.a,...wrong]).map(o=>{const b=btn(o,()=>{if(done)return;for(const x of area.children){x.disabled=true;if(x.textContent==c.a)x.className='ok'}if(o!=c.a)b.className='no';answer(o==c.a)});return b}))}
+ $('view').replaceChildren(box(el('small',{},`${hint} · quedan ${queue.length}`),q,el('div',{className:'row'},btn('🔊 Escuchar',()=>speak(1)),btn('🐢 Despacio',()=>speak(.65))),area),after,btn('Salir',()=>show(tab=='g'?'g':'v')))}
+function stats(){
+ const cs=all(),seen=cs.filter(st);
+ const pct=l=>{let o=0,t=0;l.forEach(c=>{const s=st(c);if(s){o+=s.ok;t+=s.ok+s.ko}});return t?Math.round(100*o/t):null};
+ const txt=p=>p==null?'sin datos':p+' %';
+ let streak=0;for(let o=S.days[day()]?0:-1;S.days[day(o)];o--)streak++;
+ const last=[...Array(14)].map((_,i)=>{const x=S.days[day(i-13)];return x?x.ok+x.ko:0}),max=Math.max(1,...last);
+ const ranked=decks().map(d=>({n:d.name,p:pct(d.cards)})).filter(d=>d.p!=null).sort((a,b)=>a.p-b.p);
+ const hard=seen.filter(c=>st(c).ko).sort((a,b)=>st(b).ko-st(a).ko),failed=seen.filter(c=>st(c).last===false||st(c).ko>st(c).ok);
+ const label=c=>c.k=='v'?`${word(c)} · ${c.a}`:`${c.q} → ${c.a}`;
+ const next=[...Array(7)].map((_,i)=>seen.filter(c=>i?st(c).due==day(i):st(c).due<=day()).length);
+ const goal=el('select',{id:'goal',onchange:e=>{S.goal=+e.target.value;save()}},...[5,8,10,15,20].map(n=>el('option',{value:n,textContent:n,selected:n==S.goal})));
+ const file=el('input',{id:'backup',type:'file',accept:'.json',onchange:async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.cards||!r.days||!r.decks)throw 0;if(confirm('Se sustituirá tu progreso actual. ¿Continuar?')){S=r;save();stats()}}catch(x){alert('Ese archivo no es una copia válida.')}}});
+ $('view').replaceChildren(
+  box(el('h2',{},'Resumen'),el('div',{},`Vistas: ${seen.length} de ${cs.length}`),el('div',{},`Aprendidas: ${seen.filter(c=>st(c).box>=3).length}`),
+   el('div',{},`Acierto en vocabulario: ${txt(pct(all('v')))}`),el('div',{},`Acierto en gramática: ${txt(pct(all('g')))}`),el('div',{},`Días seguidos: ${streak}`),
+   el('small',{},'Respuestas en los últimos 14 días'),el('div',{className:'days'},...last.map(n=>el('i',{title:n,style:`height:${100*n/max}%`})))),
+  box(el('h2',{},'Qué deberías repasar'),el('div',{},`${failed.length} tarjetas que se te resisten`),...(failed.length?[btn('Repasar mis fallos',()=>{const l=shuf(failed);tab='v';run(l)},'main')]:[]),
+   el('small',{},'Repasos previstos (hoy y 6 días): '+next.join(' · '))),
+  box(el('h2',{},'Mazos, del peor al mejor'),...(ranked.length?ranked.map(d=>el('div',{},`${d.n}: ${d.p} %`)):[el('div',{className:'mut'},'Todavía no hay respuestas.')])),
+  box(el('h2',{},'Lo que más fallas'),...(hard.length?hard.slice(0,8).map(c=>el('div',{},`${label(c)} (${st(c).ko})`)):[el('div',{className:'mut'},'Sin fallos por ahora.')])),
+  box(el('h2',{},'Ajustes y copia'),el('label',{htmlFor:'goal'},'Tarjetas nuevas al día en cada apartado'),goal,
+   btn('Descargar copia del progreso',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:`progreso-ingles-${day()}.json`});a.click()}),
+   el('label',{htmlFor:'backup'},'Restaurar una copia'),file))}
+async function get(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
+async function translate(t){const r=await get('https://api.mymemory.translated.net/get?langpair=en|es&q='+encodeURIComponent(t));
+ if(+r.responseStatus!=200)throw new Error('traductor');return r.responseData.translatedText}
+async function lookup(w){
+ const r=await get('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));
+ const re=new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*','i');
+ for(const e of r)for(const m of e.meanings)for(const d of m.definitions)if(d.example&&re.test(d.example)&&!/[\[\]]/.test(d.example)){
+  const hit=d.example.match(re)[0];
+  return{q:d.example.replace(hit,`[${hit}]`),a:(await translate(w)).toLowerCase(),es:await translate(d.example),def:d.definition}}
+ return null}
+function addDeck(name,cards){const id='c'+Date.now();S.decks.push({name,cards:cards.map((c,i)=>({...c,id:`${id}-${i}`}))});save()}
+function addView(){
+ const name=el('input',{id:'dname',placeholder:'Nombre del mazo'}),topic=el('input',{id:'topic',placeholder:'Tema en inglés: travel, cooking…'}),
+  words=el('textarea',{id:'words',rows:3,placeholder:'O tus palabras en inglés, separadas por comas'}),out=el('div',{className:'col'}),msg=el('div',{ariaLive:'polite'});
+ const search=btn('Buscar palabras',async()=>{
+  search.disabled=true;out.replaceChildren();msg.textContent='Buscando…';
+  try{
+   let list=words.value.split(/[,\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean).slice(0,15);
+   if(!list.length&&topic.value.trim())list=(await get('https://api.datamuse.com/words?max=40&ml='+encodeURIComponent(topic.value.trim()))).map(x=>x.word).filter(x=>/^[a-z]+$/.test(x));
+   if(!list.length){msg.textContent='Escribe un tema o alguna palabra.';search.disabled=false;return}
+   const have=new Set(all('v').map(c=>word(c).toLowerCase())),found=[],missed=[];
+   for(const w of list){if(found.length>=10)break;if(have.has(w))continue;msg.textContent=`Buscando «${w}»… ${found.length} listas`;
+    try{const c=await lookup(w);c?found.push({k:'v',...c}):missed.push(w)}catch(e){missed.push(w)}}
+   msg.textContent=found.length?'Revisa las traducciones (son automáticas), desmarca las que no quieras y guarda.':'No se ha encontrado ninguna. Prueba otras palabras o inténtalo más tarde.';
+   if(missed.length&&words.value.trim())msg.textContent+=' Sin resultado: '+missed.join(', ')+'.';
+   const rows=found.map(c=>{const on=el('input',{type:'checkbox',checked:true,style:'width:auto'}),a=el('input',{value:c.a,ariaLabel:'Traducción de la palabra'}),es=el('input',{value:c.es,ariaLabel:'Traducción de la frase'});
+    return{c,on,a,es,node:box(el('label',{},on,' ',c.q.replace(/[\[\]]/g,'')),el('small',{},'Palabra: '+word(c)),a,es)}});
+   out.replaceChildren(...rows.map(r=>r.node));
+   if(rows.length)out.append(btn('Guardar mazo',()=>{const sel=rows.filter(r=>r.on.checked&&r.a.value.trim()).map(r=>({...r.c,a:r.a.value.trim(),es:r.es.value.trim()}));
+    if(sel.length){addDeck(name.value.trim()||topic.value.trim()||'Mis palabras',sel);show('v')}},'main'));
+  }catch(e){msg.textContent='No se ha podido conectar con el servicio. Revisa la conexión e inténtalo más tarde.'}
+  search.disabled=false},'main');
+ const paste=el('textarea',{id:'paste',rows:5,placeholder:'Vocabulario: I need to [borrow] it. | tomar prestado | Necesito que me lo prestes.\nGramática: She ___ tea. | drinks | drink,drinking,drank | Presente simple: -s con she.'}),pmsg=el('div',{ariaLive:'polite'});
+ const imp=()=>{const cards=[],bad=[];paste.value.split('\n').forEach((l,i)=>{if(!l.trim())return;const p=l.split('|').map(x=>x.trim());
+   if(p.length==3&&/\[[^\]]+\]/.test(p[0])&&p[1])cards.push({k:'v',q:p[0],a:p[1],es:p[2]});
+   else if(p.length==4&&p[0].includes('___')&&p[1]&&p[2])cards.push({k:'g',q:p[0],a:p[1],w:p[2].split(',').map(x=>x.trim()),es:p[3]});
+   else bad.push(i+1)});
+  if(bad.length||!cards.length){pmsg.textContent=bad.length?'Revisa el formato de las líneas: '+bad.join(', '):'Pega al menos una línea.';return}
+  addDeck(name.value.trim()||'Mazo importado',cards);pmsg.textContent=`Guardadas ${cards.length} tarjetas.`;paste.value=''};
+ $('view').replaceChildren(box(el('h2',{},'Nuevo mazo'),name),
+  box(el('h2',{},'Desde internet'),topic,words,search,msg),out,
+  box(el('h2',{},'Pegando tarjetas'),el('small',{},'Una por línea. Sirve para vocabulario y gramática.'),paste,btn('Guardar',imp),pmsg),
+  ...(S.decks.length?[box(el('h2',{},'Tus mazos'),...S.decks.map((d,i)=>el('div',{className:'row'},el('span',{},`${d.name} (${d.cards.length})`),btn('Borrar',()=>{if(confirm(`¿Borrar «${d.name}»?`)){d.cards.forEach(c=>delete S.cards[c.id]);S.decks.splice(i,1);save();addView()}}))))]:[]))}
+show('v');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
