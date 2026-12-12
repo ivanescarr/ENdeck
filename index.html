@@ -2,40 +2,60 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ENdeck</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#1f5fd1">
+<meta name="theme-color" content="#f3f5fa" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d1320" media="(prefers-color-scheme: dark)">
 <style>
-:root{--bg:#eef3f8;--card:#fff;--fg:#14233a;--mut:#5a6b84;--acc:#1f5fd1;--ok:#137a4b;--no:#b4302f;--line:#cfdae8;--on:#fff;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1724;--card:#19243a;--fg:#e8eef8;--mut:#9fb0c9;--acc:#86b0ff;--ok:#62d39c;--no:#ff8f8a;--line:#31415e;--on:#0f1724;color-scheme:dark}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
-main{max-width:560px;margin:auto;padding:16px;display:grid;gap:14px}
-h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:6px 0 0}
-.row{display:flex;gap:8px;flex-wrap:wrap}.col{display:grid;gap:10px}
-button,input,textarea,select{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);min-width:0;box-sizing:border-box}
-input,textarea,select{width:100%}
-button{cursor:pointer}:focus-visible{outline:3px solid var(--acc)}
-button[aria-pressed=true],button.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;min-width:0}
-.q{font:1.4rem/1.4 Georgia,serif;margin:0}
-mark{background:none;color:var(--acc);border-bottom:3px solid var(--acc)}
+:root{--bg:#f3f5fa;--card:#fff;--fg:#152038;--mut:#647089;--acc:#2f5bd8;--soft:#e8eefc;--ok:#13794a;--no:#b8322f;--line:#e1e6f0;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1320;--card:#161f31;--fg:#e9eef9;--mut:#98a6c0;--acc:#8fb0ff;--soft:#213052;--ok:#62d39c;--no:#ff918c;--line:#27324a;--on:#0d1320;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.5rem;margin:0;letter-spacing:-.02em}h1 span{color:var(--acc)}
+h2{font-size:1rem;margin:0}h3{font-size:.95rem;margin:8px 4px 0;color:var(--mut);font-weight:600}
+.pill{background:var(--soft);color:var(--acc);border-radius:99px;padding:4px 12px;font-size:.85rem;font-weight:600;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}main .col:empty,#view>div:empty{display:none}.col{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+button,input,textarea,select{font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);min-width:0}
+input,textarea,select{width:100%;background:var(--bg)}
+button{cursor:pointer;font-weight:500}button:disabled{cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.main{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0;box-shadow:0 1px 3px #1520380d}
+.hero .big{font-size:2.6rem;font-weight:700;line-height:1;letter-spacing:-.03em}
+.hero button{padding:14px}
+.q{font:1.45rem/1.45 Georgia,serif;margin:0}
+mark{background:var(--soft);color:var(--acc);border-radius:6px;padding:0 4px}
 button.ok{border:2px solid var(--ok);color:var(--ok);font-weight:700}button.no{border:2px solid var(--no);color:var(--no)}
-small,.mut{color:var(--mut)}meter{width:100%;height:12px}
-.levels button{flex:1;padding:10px 4px;font-size:.9rem}button:disabled{cursor:default;opacity:.6}
-.tabs{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tabs button{padding:10px 2px;font-size:.85rem}
-.diff span{padding:0 3px;border-radius:4px}.diff .good{color:var(--ok)}.diff .bad{color:var(--no);text-decoration:underline wavy}
-.verdict{font-size:1.2rem;font-weight:700}.verdict.good{color:var(--ok)}.verdict.bad{color:var(--no)}
-label.check{display:flex;gap:8px;align-items:center}label.check input{width:auto}
-.days{display:flex;gap:4px;align-items:flex-end;height:80px}.days i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
+small,.mut{color:var(--mut)}
+meter,progress{width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;appearance:none;-webkit-appearance:none;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--acc);border-radius:99px}progress::-moz-progress-bar{background:var(--acc)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);padding:4px;border-radius:14px}
+.seg button{border:0;background:none;padding:9px 2px;font-size:.88rem;border-radius:10px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--acc);font-weight:700}.seg button:disabled{opacity:.55}
+.list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}.item progress{grid-column:1/-1}.item small{display:block}
+.item button{padding:8px 14px;font-size:.9rem;background:var(--soft);color:var(--acc);border:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tiles .box{gap:2px;padding:14px 16px}.tiles strong{font-size:1.6rem;line-height:1.2}
+.line{display:flex;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--line)}.line:first-of-type{border-top:0;padding-top:0}.line>:last-child{font-weight:600;white-space:nowrap}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{border:0;background:none;color:var(--mut);padding:6px 0;font-size:.75rem;display:grid;justify-items:center;gap:2px;max-width:140px;width:100%;justify-self:center}
+.tabs button i{font-style:normal;font-size:1.25rem;line-height:1.2;padding:0 16px;border-radius:99px}
+.tabs button[aria-pressed=true]{color:var(--acc);font-weight:700}.tabs button[aria-pressed=true] i{background:var(--soft)}
+.diff span{padding:0 2px}.diff .bad{color:var(--no);text-decoration:underline wavy}
+.verdict{font-size:1.15rem;font-weight:700}.verdict.good{color:var(--ok)}.verdict.bad{color:var(--no)}
+label.check{display:flex;gap:10px;align-items:center}label.check input{width:20px;height:20px}
+.days{display:flex;gap:5px;align-items:flex-end;height:80px}.days i{flex:1;background:var(--acc);border-radius:4px;min-height:4px}
+@media(prefers-reduced-motion:no-preference){button{transition:background-color .15s,transform .05s}button:active{transform:scale(.98)}}
 </style>
 </head>
 <body>
 <main>
-<h1>ENdeck</h1>
-<nav class="row tabs" id="tabs"><button data-t="v">Vocabulario</button><button data-t="g">Gramática</button><button data-t="add">Añadir</button><button data-t="stats">Progreso</button></nav>
+<header><h1><span>EN</span>deck</h1><div class="pill" id="streak"></div></header>
+<nav class="tabs" id="tabs" aria-label="Secciones"><button data-t="v"><i aria-hidden="true">📖</i>Vocabulario</button><button data-t="g"><i aria-hidden="true">✏️</i>Gramática</button><button data-t="add"><i aria-hidden="true">➕</i>Añadir</button><button data-t="stats"><i aria-hidden="true">📊</i>Progreso</button></nav>
 <div id="view" class="col"></div>
 </main>
 <script>
@@ -97,32 +117,36 @@ function voiceBox(){const list=voices();
  const sel=el('select',{id:'voice',onchange:e=>{S.voice=e.target.value;save()}},...list.map(v=>el('option',{value:v.voiceURI,textContent:`${v.name} (${v.lang})`,selected:v.voiceURI==S.voice})));
  return box(el('h2',{},'Voz'),el('label',{htmlFor:'voice'},'Voz en inglés para escuchar las frases'),sel,btn('Probar voz',()=>say('I usually wake up at seven, and then I have a cup of coffee.',1)))}
 if(tts)tts.onvoiceschanged=()=>{if(tab=='stats')stats()};
-function show(t){tab=t;queue=[];if(location.hash!='#'+t)history.replaceState(null,'','#'+t);for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t==t);
+function show(t){tab=t;queue=[];header();scrollTo(0,0);if(location.hash!='#'+t)history.replaceState(null,'','#'+t);for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t==t);
  if(t=='add')addView();else if(t=='stats')stats();else home(t)}
-$('tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
 function run(list){queue=list;session={ok:0,ko:[]};card()}
 function streakDays(){let n=0;for(let o=S.days[day()]?0:-1;S.days[day(o)];o--)n++;return n}
 let viewLevel={};
+function header(){const n=streakDays();$('streak').textContent=`🔥 ${n} ${n==1?'día':'días'}`}
+const bar=(value,max)=>el('progress',{value,max:max||1});
 function home(k){
- const d=due(k),n=fresh(k),t=S.days[day()],done=t?t.ok+t.ko:0,streak=streakDays();
- const top=box(el('p',{className:'q'},d.length+n.length?`Hoy: ${d.length} para repasar y ${n.length} nuevas`:'Has terminado por hoy'),
-  el('small',{},`Racha: ${streak} ${streak==1?'día':'días'} · Respuestas hoy: ${done}`));
- if(d.length+n.length)top.append(btn('Empezar',()=>run([...shuf(d),...n]),'main'));
- if(k=='v')top.append(btn('🎧 Dictado',dictation));
- if(notice)top.append(el('small',{},notice));
+ header();
+ const d=due(k),n=fresh(k),t=S.days[day()],done=t?t.ok+t.ko:0,count=d.length+n.length;
+ const hero=box(...(count?[el('div',{},el('div',{className:'big'},String(count)),el('div',{className:'mut'},'tarjetas para hoy')),
+   el('small',{},`${d.length} de repaso · ${n.length} nuevas · ${done} respondidas hoy`),btn('Empezar',()=>run([...shuf(d),...n]),'main')]
+  :[el('div',{className:'q'},'Has terminado por hoy 🎉'),el('small',{},`${done} respuestas hoy. Puedes practicar cualquier unidad.`)]));
+ hero.classList.add('hero');
+ if(k=='v')hero.append(btn('🎧 Dictado',dictation));
+ if(notice)hero.append(el('small',{},notice));
  const top_=unlocked(k),sel=Math.min(viewLevel[k]??top_,top_);save();
- const levels=LEVELS.map((l,i)=>{const x=levelState(i,k),locked=i>top_;
-  const b=btn(locked?`🔒 ${l.n}`:l.n,()=>{viewLevel[k]=i;home(k)});b.disabled=locked;b.setAttribute('aria-pressed',i==sel);
-  return b});
- const x=levelState(sel,k),info=box(el('h2',{},`Nivel ${LEVELS[sel].n}`),el('small',{},`${x.seen} de ${x.total} vistas · ${x.learned} aprendidas`),el('meter',{max:x.total||1,value:x.learned}),
-  el('small',{},sel<2?`Para desbloquear ${LEVELS[sel+1].n}: ve todas las tarjetas y aprende el 80 %.`:'Último nivel.'));
- const unitBox=u=>{const cards=u.cards.filter(c=>!S.hidden[c.id]).map(c=>({...c,a:S.edits[c.id]||c.a,tip:u.tip})),seen=cards.filter(st).length;
-  return box(el('h2',{},u.name),el('small',{},`${seen} de ${cards.length} vistas`),el('meter',{max:cards.length||1,value:seen}),btn('Practicar',()=>run(shuf(cards))))};
+ const levels=el('div',{className:'seg'},...LEVELS.map((l,i)=>{const b=btn(i>top_?`🔒 ${l.n}`:l.n,()=>{viewLevel[k]=i;home(k)});b.disabled=i>top_;b.setAttribute('aria-pressed',i==sel);return b}));
+ const x=levelState(sel,k),info=box(el('div',{className:'line'},el('h2',{},`Nivel ${LEVELS[sel].n}`),el('span',{},`${Math.floor(100*x.learned/(x.total||1))} %`)),bar(x.learned,x.total),
+  el('small',{},`${x.learned} de ${x.total} aprendidas · ${x.seen} vistas`+(sel<2?`. ${LEVELS[sel+1].n} se abre al verlas todas y aprender el 80 %.`:'')));
+ const unit=u=>{const cards=u.cards.filter(c=>!S.hidden[c.id]).map(c=>({...c,a:S.edits[c.id]||c.a,tip:u.tip})),seen=cards.filter(st).length;
+  return el('div',{className:'item'},el('div',{},el('strong',{},u.name.replace(/^\d+\. /,'')),el('small',{},`${seen} de ${cards.length} vistas`)),btn('Practicar',()=>run(shuf(cards))),bar(seen,cards.length))};
+ const list=items=>el('div',{className:'list'},...items.map(unit));
  const mine=units.filter(u=>u.lv==sel&&u.cards.some(c=>c.k==k)),current=mine.find(u=>u.cards.some(c=>!st(c)&&!S.hidden[c.id]))||mine[0];
- const rest=el('div',{className:'col'}),more=btn(`Ver las ${mine.length} unidades del nivel`,()=>{rest.replaceChildren(...mine.map(unitBox));more.remove()});
+ const rest=el('div',{className:'col'});
+ const more=btn(`Ver las ${mine.length} unidades`,()=>{const open=rest.childElementCount;rest.replaceChildren(...(open?[]:[list(mine)]));more.textContent=open?`Ver las ${mine.length} unidades`:'Ocultar unidades'});
  const own=S.decks.map(d=>({...d,cards:d.cards.filter(c=>c.k==k)})).filter(d=>d.cards.length);
- $('view').replaceChildren(top,el('div',{className:'row levels'},...levels),info,...(current?[el('h2',{},'Unidad actual'),unitBox(current),more,rest]:[]),
-  ...(own.length?[el('h2',{},'Mis listas'),...own.map(unitBox)]:[]))}
+ $('view').replaceChildren(hero,levels,info,...(current?[el('h3',{},'Continúa por aquí'),list([current]),more,rest]:[]),
+  ...(own.length?[el('h3',{},'Mis listas'),list(own)]:[]))}
 const back=()=>show(tab=='g'?'g':'v');
 function summary(){
  const total=session.ok+session.ko.length;if(!total)return back();
@@ -177,14 +201,17 @@ function stats(){
  const next=[...Array(7)].map((_,i)=>seen.filter(c=>i?st(c).due==day(i):st(c).due<=day()).length);
  const goal=el('select',{id:'goal',onchange:e=>{S.goal=+e.target.value;save()}},...[5,8,10,15,20].map(n=>el('option',{value:n,textContent:n,selected:n==S.goal})));
  const file=el('input',{id:'backup',type:'file',accept:'.json',onchange:async e=>{try{const r=JSON.parse(await e.target.files[0].text());if(!r.cards||!r.days||!r.decks)throw 0;if(confirm('Se sustituirá tu progreso actual. ¿Continuar?')){S={goal:8,auto:true,hidden:{},edits:{},passed:{},...r};save();stats()}}catch(x){alert('Ese archivo no es una copia válida.')}}});
+ const tile=(value,label)=>box(el('strong',{},String(value)),el('small',{},label));
+ const line=(a,b)=>el('div',{className:'line'},el('span',{},a),el('span',{},b));
+ const empty=t=>el('small',{},t);
+ header();
  $('view').replaceChildren(
-  box(el('h2',{},'Resumen'),el('div',{},`Vistas: ${seen.length} de ${cs.length}`),el('div',{},`Aprendidas: ${seen.filter(c=>st(c).box>=3).length}`),
-   el('div',{},`Acierto en vocabulario: ${txt(pct(all('v')))}`),el('div',{},`Acierto en gramática: ${txt(pct(all('g')))}`),el('div',{},`Días seguidos: ${streak}`),
-   el('small',{},'Respuestas en los últimos 14 días'),el('div',{className:'days'},...last.map(n=>el('i',{title:n,style:`height:${100*n/max}%`})))),
-  box(el('h2',{},'Qué deberías repasar'),el('div',{},`${failed.length} tarjetas que se te resisten`),...(failed.length?[btn('Repasar mis fallos',()=>{const l=shuf(failed);tab='v';run(l)},'main')]:[]),
-   el('small',{},'Repasos previstos (hoy y 6 días): '+next.join(' · '))),
-  box(el('h2',{},'Mazos, del peor al mejor'),...(ranked.length?ranked.map(d=>el('div',{},`${d.n}: ${d.p} %`)):[el('div',{className:'mut'},'Todavía no hay respuestas.')])),
-  box(el('h2',{},'Lo que más fallas'),...(hard.length?hard.slice(0,8).map(c=>el('div',{},`${label(c)} (${st(c).ko})`)):[el('div',{className:'mut'},'Sin fallos por ahora.')])),
+  el('div',{className:'tiles'},tile(seen.length,`vistas de ${cs.length}`),tile(seen.filter(c=>st(c).box>=3).length,'aprendidas'),tile(txt(pct(all('v'))),'acierto en vocabulario'),tile(txt(pct(all('g'))),'acierto en gramática')),
+  box(el('h2',{},'Últimos 14 días'),el('div',{className:'days'},...last.map(n=>el('i',{title:n,style:`height:${100*n/max}%;opacity:${n?1:.25}`}))),empty(((n)=>`${n} ${n==1?'respuesta':'respuestas'} en total`)(last.reduce((a,b)=>a+b,0)))),
+  box(el('h2',{},'Para repasar'),el('div',{},failed.length==1?'1 tarjeta que se te resiste':`${failed.length} tarjetas que se te resisten`),...(failed.length?[btn('Repasar mis fallos',()=>{const l=shuf(failed);tab='v';run(l)},'main')]:[]),
+   empty('Repasos previstos, de hoy a dentro de 6 días: '+next.join(' · '))),
+  box(el('h2',{},'Unidades, de peor a mejor'),...(ranked.length?ranked.slice(0,8).map(d=>line(d.n,`${d.p} %`)):[empty('Todavía no hay respuestas.')])),
+  box(el('h2',{},'Lo que más fallas'),...(hard.length?hard.slice(0,8).map(c=>line(label(c),`${st(c).ko} ✗`)):[empty('Sin fallos por ahora.')])),
   voiceBox(),
   box(el('h2',{},'Ajustes y copia'),el('label',{htmlFor:'goal'},'Tarjetas nuevas al día en cada apartado'),goal,
    btn('Descargar copia del progreso',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:`progreso-endeck-${day()}.json`});a.click();S.backup=day();save()}),
@@ -273,6 +300,7 @@ function addView(){
   const lists=[...local,...ok(a),...ok(w).sort((x,y)=>y.cards.length-x.cards.length)].slice(0,15);
   msg.textContent=lists.length?`${lists.length} listas encontradas`+(w?'':' (Wiktionary no responde ahora)'):w?'No hay listas con palabras suficientes sobre ese tema. Prueba con otra palabra.':'No se ha podido conectar. Inténtalo más tarde.';
   results.replaceChildren(...lists.map(item))};
+
  const form=el('form',{className:'col',onsubmit:e=>{e.preventDefault();search.blur();find()}},search,el('button',{type:'submit',className:'main',textContent:'Buscar'}));
  const name=el('input',{id:'dname',placeholder:'Nombre del mazo'}),paste=el('textarea',{id:'paste',rows:5,placeholder:'Vocabulario: I need to [borrow] it. | tomar prestado | Necesito que me lo prestes.\nGramática: She ___ tea. | drinks | drink,drinking,drank | Presente simple: -s con she.'}),pmsg=el('div',{ariaLive:'polite'});
  const imp=()=>{const{cards,bad}=parse(paste.value);

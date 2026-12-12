@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Nuevo diseño: navegación inferior, portada del día, unidades en lista y progreso en bloques.
 - Tres niveles con desbloqueo progresivo y gramática nueva.
 - Revisor de gramática automático para las frases.
 - Pausa del hueco más corta.
