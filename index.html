@@ -177,41 +177,42 @@ function parse(text){const cards=[],bad=[];text.split('\n').forEach((l,i)=>{if(!
  else if(p.length==4&&p[0].includes('___')&&p[1]&&p[2])cards.push({k:'g',q:p[0],a:p[1],w:p[2].split(',').map(x=>x.trim()),es:p[3]});
  else bad.push(i+1)});return{cards,bad}}
 const plainText=x=>x.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const WIKI='https://en.wiktionary.org/w/api.php?format=json&formatversion=2&origin=*&action=query';
+async function categories(q){
+ const r=await get(`${WIKI}&generator=search&gsrnamespace=14&gsrlimit=50&prop=categoryinfo&gsrsearch=${encodeURIComponent('intitle:"en" intitle:'+q)}`);
+ return(r.query?.pages||[]).filter(p=>p.title.startsWith('Category:en:')&&p.categoryinfo?.pages>=10).sort((a,b)=>a.index-b.index)
+  .map(p=>{const name=p.title.slice(12);return{id:'wikt-'+name,name,from:'Wiktionary (CC BY-SA)',count:p.categoryinfo.pages,
+   load:async()=>{const out=[];let next='';do{const m=await get(`${WIKI}&list=categorymembers&cmtype=page&cmlimit=500&cmtitle=${encodeURIComponent(p.title)}${next}`);
+     out.push(...m.query.categorymembers.map(x=>x.title).filter(w=>/^[A-Za-z][A-Za-z -]+$/.test(w)).map(w=>({w,def:''})));
+     next=m.continue?'&cmcontinue='+encodeURIComponent(m.continue.cmcontinue):''}while(next&&out.length<5000);
+    if(!out.length)throw 0;return out}}})}
 function addView(){
- const search=el('input',{id:'search',type:'search',placeholder:'Ej.: palabras técnicas, viajes, cocina…'}),results=el('div',{className:'col'});
- let catalog=[],timer,turn=0;
- const item=(title,info,id,add)=>{const d=S.decks.find(x=>x.src==id);
-  const b=btn(d?'Ya añadida':'Añadir lista',async()=>{b.disabled=true;b.textContent='Añadiendo…';try{await add();render()}catch(e){b.disabled=false;b.textContent='No se ha podido. Reintentar'}},d?'':'main');
-  b.disabled=!!d;return box(el('h2',{},title),el('small',{},info),b)};
- const render=()=>{
-  const now=++turn,raw=search.value.trim();
-  const terms=plainText(raw).split(/\s+/).filter(t=>t&&!['las','los','de','del','mas','palabras','palabra','ingles','lista','listas'].includes(t)).map(t=>t.length>4?t.replace(/(as|os|es|a|o|s)$/,''):t);
-  results.replaceChildren();if(!raw)return;
-  const match=text=>terms.every(t=>plainText(text).includes(t));
-  for(const src of SOURCES.filter(x=>match(`${x.name} ${x.tags}`))){
-   const holder=el('div',{},box(el('h2',{},src.name),el('small',{},'Contando palabras…')));results.append(holder);
-   const show=n=>{if(now==turn)holder.replaceChildren(item(src.name,`${n} palabras · ${src.from}`,src.id,async()=>addList(src.name,src.id,await load(src))))};
-   if(src.size)show(src.size);else load(src).then(l=>show(l.length)).catch(()=>holder.replaceChildren(box(el('h2',{},src.name),el('small',{},'No disponible ahora.'))))}
-  for(const m of catalog.filter(m=>match(`${m.name} ${m.desc} ${m.tags}`)))results.append(item(m.name,`${m.n} tarjetas · preparadas por Claude`,m.id,async()=>{
-   const r=await fetch(`mazos/${m.id}.txt`);if(!r.ok)throw 0;
-   S.decks.push({name:m.name,src:m.id,cards:parse(await r.text()).cards.map((c,i)=>({...c,id:`m-${m.id}-${i}`}))});save()}));
-  clearTimeout(timer);
-  timer=setTimeout(async()=>{try{
-   const topic=terms.length?raw.replace(/(^|\s)(palabras?|listas?)(?=\s|$)/gi,' ').trim():'';if(!topic)return;
-   const en=await translate(topic,'es|en').catch(()=>topic);
-   const items=(await get('https://api.datamuse.com/words?max=100&ml='+encodeURIComponent(en))).map(x=>x.word).filter(w=>/^[a-z]{3,}$/.test(w)).map(w=>({w,def:''}));
-   const id='topic-'+plainText(topic).replace(/\W+/g,'-');
-   if(now==turn&&items.length)results.append(item(`Relacionadas con «${topic}»`,`${items.length} palabras · Datamuse`,id,async()=>addList(topic,id,items)))
-  }catch(e){}},700)};
- search.oninput=render;
+ const search=el('input',{id:'search',type:'search',enterKeyHint:'search',placeholder:'Ej.: comida, deporte, tecnología…'}),results=el('div',{className:'col'}),msg=el('div',{ariaLive:'polite'});
+ let turn=0;
+ const item=l=>{const d=S.decks.find(x=>x.src==l.id);
+  const b=btn(d?'Ya añadida':'Añadir lista',async()=>{b.disabled=true;b.textContent='Añadiendo…';
+   try{const items=await l.load();if(!S.decks.some(x=>x.src==l.id))addList(l.name,l.id,items);b.textContent='Ya añadida'}catch(e){b.disabled=false;b.textContent='No se ha podido. Reintentar'}},d?'':'main');
+  b.disabled=!!d;return box(el('h2',{},l.name),el('small',{},`${l.count} palabras · ${l.from}`),b)};
+ const find=async()=>{
+  const now=++turn,raw=search.value.trim();results.replaceChildren();if(!raw)return;
+  const topic=raw.replace(/(^|\s)(las|los|de|del|sobre|palabras?|listas?|ingl[eé]s|m[aá]s)(?=\s|$)/gi,' ').trim()||raw;
+  msg.textContent='Buscando listas…';
+  const terms=plainText(topic).split(/\s+/).map(t=>t.length>4?t.replace(/(as|os|es|a|o|s)$/,''):t);
+  const fixed=SOURCES.filter(x=>terms.every(t=>plainText(`${x.name} ${x.tags}`).includes(t))).map(async x=>({...x,count:x.size||(await load(x)).length,load:()=>load(x)}));
+  const wiki=translate(topic,'es|en').catch(()=>topic).then(en=>categories(en.toLowerCase().replace(/[^a-z0-9 -]/g,'').trim()||topic));
+  const[a,w]=await Promise.all([Promise.allSettled(fixed),wiki.catch(()=>null)]);
+  if(now!=turn)return;
+  const lists=[...a.filter(x=>x.status=='fulfilled').map(x=>x.value),...w||[]].slice(0,15);
+  msg.textContent=lists.length?`${lists.length} listas encontradas`+(w?'':' (Wiktionary no responde ahora)'):w?'No hay listas sobre ese tema. Prueba con otra palabra.':'No se ha podido conectar. Inténtalo más tarde.';
+  results.replaceChildren(...lists.map(item))};
+ const form=el('form',{className:'col',onsubmit:e=>{e.preventDefault();search.blur();find()}},search,el('button',{type:'submit',className:'main',textContent:'Buscar'}));
  const name=el('input',{id:'dname',placeholder:'Nombre del mazo'}),paste=el('textarea',{id:'paste',rows:5,placeholder:'Vocabulario: I need to [borrow] it. | tomar prestado | Necesito que me lo prestes.\nGramática: She ___ tea. | drinks | drink,drinking,drank | Presente simple: -s con she.'}),pmsg=el('div',{ariaLive:'polite'});
  const imp=()=>{const{cards,bad}=parse(paste.value);
   if(bad.length||!cards.length){pmsg.textContent=bad.length?'Revisa el formato de las líneas: '+bad.join(', '):'Pega al menos una línea.';return}
   addDeck(name.value.trim()||'Mazo importado',cards);pmsg.textContent=`Guardadas ${cards.length} tarjetas.`;paste.value=''};
- $('view').replaceChildren(box(el('h2',{},'Buscar listas'),search),el('div',{id:'fill',ariaLive:'polite',textContent:fillMsg}),results,
+ $('view').replaceChildren(box(el('h2',{},'Buscar listas'),form),el('div',{id:'fill',ariaLive:'polite',textContent:fillMsg}),msg,results,
   box(el('h2',{},'Pegar mis tarjetas'),name,el('small',{},'Una por línea. Sirve para vocabulario y gramática.'),paste,btn('Guardar',imp),pmsg),
-  ...(S.decks.length?[box(el('h2',{},'Tus mazos'),...S.decks.map((d,i)=>el('div',{className:'row'},el('span',{},`${d.name} (${d.cards.length}${d.pending?.length?' de '+(d.cards.length+d.pending.length):''})`),btn('Borrar',()=>{if(confirm(`¿Borrar «${d.name}»?`)){d.cards.forEach(c=>delete S.cards[c.id]);S.decks.splice(i,1);save();addView()}}))))]:[]));
- fetch('mazos/catalogo.json').then(r=>r.json()).then(x=>{catalog=x;render()}).catch(()=>{})}
+  ...(S.decks.length?[box(el('h2',{},'Tus mazos'),...S.decks.map((d,i)=>el('div',{className:'row'},el('span',{},`${d.name} (${d.cards.length}${d.pending?.length?' de '+(d.cards.length+d.pending.length):''})`),btn('Borrar',()=>{if(confirm(`¿Borrar «${d.name}»?`)){d.cards.forEach(c=>delete S.cards[c.id]);S.decks.splice(i,1);save();addView()}}))))]:[]));}
 function dictation(){
  const pool=shuf(all('v').filter(c=>full(c)!=word(c))).sort((a,b)=>!!st(b)-!!st(a)).slice(0,10);
  const step=i=>{const c=pool[i];if(!c)return show('v');

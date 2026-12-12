@@ -10,11 +10,11 @@
 
 ## Características
 
-- **Vocabulario y gramática** en apartados separados, con 8 lecciones incluidas y un catálogo de mazos temáticos.
+- **Vocabulario y gramática** en apartados separados, con 8 lecciones incluidas.
 - **Repaso espaciado**: cada acierto aleja el siguiente repaso y cada fallo lo devuelve al principio.
 - **Explicación tras responder**: traducción de la frase o regla gramatical, nunca antes.
 - **Pronunciación** a velocidad normal o lenta, con una voz en inglés del dispositivo que se elige en **Progreso**.
-- **Buscador de listas**: técnicas, por frecuencia, temáticas o por tema libre, con tarjetas creadas automáticamente. También puedes pegar las tuyas.
+- **Buscador de listas** por tema, con el número de palabras de cada una. También puedes pegar tus tarjetas.
 - **Dictado**: escucha la frase y escríbela.
 - **Estadísticas**: aciertos, racha, fallos frecuentes y repasos previstos.
 - **Instalable** en el móvil, con funcionamiento sin conexión tras la primera carga.
@@ -53,9 +53,8 @@ Después abre <http://localhost:8000>.
 
 | Servicio | Uso |
 |---|---|
-| [Datamuse](https://www.datamuse.com/api/) | Palabras relacionadas con un tema |
 | [Free Dictionary API](https://dictionaryapi.dev/) | Definiciones y frases de ejemplo |
-| [Wiktionary](https://en.wiktionary.org/) | Ejemplos cuando faltan en el diccionario (CC BY-SA) |
+| [Wiktionary](https://en.wiktionary.org/) | Listas de palabras por categoría y ejemplos (CC BY-SA) |
 | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) | Lista de palabras por frecuencia (CC BY-SA 4.0) |
 | [geekworm](https://github.com/geekworm/most-frequent-technology-english-words), [awesome-developer-dictionary](https://github.com/ephraimduncan/awesome-developer-dictionary) (MIT) y [dwyl](https://github.com/dwyl/technical-glossary) (GPL-2.0) | Listas técnicas, descargadas al usarlas |
 | [MyMemory](https://mymemory.translated.net/doc/spec.php) | Traducción automática |
