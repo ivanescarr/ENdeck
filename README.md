@@ -14,7 +14,7 @@
 - **Repaso espaciado**: cada acierto aleja el siguiente repaso y cada fallo lo devuelve al principio.
 - **Explicación tras responder**: traducción de la frase o regla gramatical, nunca antes.
 - **Pronunciación** a velocidad normal o lenta, con una voz en inglés del dispositivo que se elige en **Progreso**.
-- **Buscador de mazos**: temáticos, listas por frecuencia hasta 10.000 palabras, temas libres o tus propias tarjetas.
+- **Buscador de listas**: técnicas, por frecuencia, temáticas o por tema libre, con tarjetas creadas automáticamente. También puedes pegar las tuyas.
 - **Dictado**: escucha la frase y escríbela.
 - **Estadísticas**: aciertos, racha, fallos frecuentes y repasos previstos.
 - **Instalable** en el móvil, con funcionamiento sin conexión tras la primera carga.
@@ -57,6 +57,7 @@ Después abre <http://localhost:8000>.
 | [Free Dictionary API](https://dictionaryapi.dev/) | Definiciones y frases de ejemplo |
 | [Wiktionary](https://en.wiktionary.org/) | Ejemplos cuando faltan en el diccionario (CC BY-SA) |
 | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) | Lista de palabras por frecuencia (CC BY-SA 4.0) |
+| [geekworm](https://github.com/geekworm/most-frequent-technology-english-words), [awesome-developer-dictionary](https://github.com/ephraimduncan/awesome-developer-dictionary) (MIT) y [dwyl](https://github.com/dwyl/technical-glossary) (GPL-2.0) | Listas técnicas, descargadas al usarlas |
 | [MyMemory](https://mymemory.translated.net/doc/spec.php) | Traducción automática |
 
 Las traducciones automáticas pueden contener errores. Cada servicio tiene sus propias condiciones de uso.

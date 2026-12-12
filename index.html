@@ -42,7 +42,7 @@ const box=(...k)=>el('section',{className:'box'},...k);
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
 const norm=x=>x.trim().toLowerCase().replace(/’/g,"'");
-let S={cards:{},days:{},decks:[],goal:8,cursor:{}},tab='v',queue=[];
+let S={cards:{},days:{},decks:[],goal:8},tab='v',queue=[];
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('No se ha podido guardar el progreso en este navegador.')}};
 const decks=k=>[...BASE.map((u,i)=>({name:`${i+1}. ${u.n}`,tip:u.tip,cards:u.c})),...S.decks].map(d=>({...d,cards:d.cards.filter(c=>!k||c.k==k)})).filter(d=>d.cards.length);
@@ -91,7 +91,8 @@ function card(){
   else{s.ko++;d.ko++;s.box=0;s.due=day();queue.splice(3,0,c)}
   s.last=ok;S.cards[c.id]=s;save();q.textContent=full(c);
   const why=box(el('strong',{},ok?'Correcto':`La respuesta es «${write||c.k=='g'?w:c.a}»`));
-  if(c.k=='v'){why.append(el('div',{},`Traducción: ${c.es}`),el('div',{},`${w} = ${c.a}`));if(c.def)why.append(el('small',{lang:'en'},c.def))}
+  if(c.k=='v'){const tr=el('div',{},c.es?`Traducción: ${c.es}`:'');why.append(tr,el('div',{},`${w} = ${c.a}`));if(c.def)why.append(el('small',{lang:'en'},c.def));
+   if(!c.es&&full(c)!=w)translate(full(c)).then(t=>{tr.textContent=`Traducción: ${t}`;const o=S.decks.flatMap(d=>d.cards).find(x=>x.id==c.id);if(o){o.es=t;save()}}).catch(()=>{})}
   else{why.append(el('div',{},c.es));if(c.tip)why.append(el('small',{},c.tip))}
   const nx=btn('Siguiente',card,'main');after.append(why,el('small',{},'Escucha y repite la frase en voz alta.'),nx);nx.focus({preventScroll:true})};
  let hint;
@@ -136,72 +137,83 @@ async function senses(w){
  try{return(await get('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w))).flatMap(e=>e.meanings).flatMap(m=>m.definitions).map(d=>({def:d.definition,ex:d.example?[d.example]:[]}))}catch(e){return[]}}
 async function wiktionary(w){
  try{return((await get('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(w))).en||[]).flatMap(m=>m.definitions).map(d=>({def:strip(d.definition||''),ex:(d.examples||[]).map(strip)}))}catch(e){return[]}}
-async function lookup(w){
+async function example(w){
  const re=new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*','i');
- for(const source of[senses,wiktionary])for(const d of await source(w))for(const ex of d.ex)if(ex.length<120&&re.test(ex)&&!/[\[\]|]/.test(ex)){
-  const hit=ex.match(re)[0];
-  return{q:ex.replace(hit,`[${hit}]`),a:(await translate(w)).toLowerCase(),es:await translate(ex),def:d.def}}
+ for(const source of[senses,wiktionary])for(const d of await source(w))for(const ex of d.ex)if(ex.length<120&&re.test(ex)&&!/[\[\]|]/.test(ex))return{q:ex.replace(ex.match(re)[0],`[${ex.match(re)[0]}]`),def:d.def};
  return null}
 function addDeck(name,cards){const id='c'+Date.now();S.decks.push({name,cards:cards.map((c,i)=>({...c,id:`${id}-${i}`}))});save()}
-const FREQ='https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt';
-const RANGES=[[200,1000],[1000,2000],[2000,3000],[3000,4000],[4000,5000],[5000,10000]];
+const RAW='https://raw.githubusercontent.com/';
+const lines=(t,re)=>[...t.matchAll(re)].map(m=>({w:m[1].trim(),def:(m[2]||'').trim()}));
+const SOURCES=[
+ {id:'tech-words',name:'Palabras frecuentes en tecnología',from:'geekworm (GitHub, MIT)',tags:'tecnicas tecnicos tecnologia programacion informatica developer it',url:RAW+'geekworm/most-frequent-technology-english-words/master/README.md',
+  parse:t=>lines(t,/^\|\s*\[?([A-Za-z][A-Za-z -]*?)\]?(?:\([^)]*\))?\s*\|\s*(?:verb|noun|adj|adv)/gim)},
+ {id:'dev-dictionary',name:'Diccionario del programador',from:'awesome-developer-dictionary (GitHub, MIT)',tags:'tecnicas tecnicos tecnologia programacion informatica developer software',url:RAW+'ephraimduncan/awesome-developer-dictionary/main/README.md',
+  parse:t=>lines(t,/^\s*[-*]\s+\*\*([A-Za-z][^*(:]*?)\s*(?:\([^)]*\))?\*\*\s*:\s*(.+)$/gm)},
+ {id:'web-glossary',name:'Glosario de desarrollo web',from:'dwyl (GitHub, GPL-2.0)',tags:'tecnicas tecnicos tecnologia programacion informatica web developer',url:RAW+'dwyl/technical-glossary/master/README.md',
+  parse:t=>lines(t,/^###\s+([A-Za-z][^(\n]*)/gm)},
+ {id:'top-5000',name:'Las 5000 palabras más usadas',from:'FrequencyWords (CC BY-SA 4.0)',tags:'frecuentes importantes comunes basicas general 5000',url:RAW+'hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt',size:5000,
+  parse:t=>t.split('\n').map(l=>l.split(' ')[0]).filter(w=>/^[a-z]{3,}$/.test(w)).slice(0,5000).map(w=>({w,def:''}))}];
+const unique=l=>[...new Map(l.map(x=>[x.w.toLowerCase(),x])).values()];
+const cache={};
+function load(src){return cache[src.id]||=fetch(src.url).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const l=unique(src.parse(t));if(!l.length)throw 0;return l}).catch(e=>{delete cache[src.id];throw e})}
+let filling=false,fillMsg='';
+function status(t){fillMsg=t;const n=$('fill');if(n)n.textContent=t}
+async function fillAll(){
+ if(filling)return;filling=true;
+ try{let d;while(d=S.decks.find(x=>x.pending?.length)){
+  const{w,def}=d.pending[0];let a,ex=null;
+  a=(await translate(w)).toLowerCase();
+  if(a!=w.toLowerCase())ex=await example(w);
+  if(!S.decks.includes(d))continue;
+  d.pending.shift();
+  if(a!=w.toLowerCase())d.cards.push({k:'v',id:`x-${d.src}-${w.toLowerCase()}`,q:ex?ex.q:`[${w}]`,a,es:'',def:def||ex?.def||''});
+  save();status(`Creando tarjetas de «${d.name}»: ${d.cards.length} listas, faltan ${d.pending.length}.`)}
+  if(fillMsg)status('Tarjetas creadas.')
+ }catch(e){status('El traductor no responde o se ha agotado el cupo de hoy. Se seguirán creando solas la próxima vez que abras la app.')}
+ filling=false}
+function addList(name,src,items){S.decks.push({name,src,cards:[],pending:items});save();fillAll()}
 function parse(text){const cards=[],bad=[];text.split('\n').forEach((l,i)=>{if(!l.trim())return;const p=l.split('|').map(x=>x.trim());
  if(p.length==3&&/\[[^\]]+\]/.test(p[0])&&p[1])cards.push({k:'v',q:p[0],a:p[1],es:p[2]});
  else if(p.length==4&&p[0].includes('___')&&p[1]&&p[2])cards.push({k:'g',q:p[0],a:p[1],w:p[2].split(',').map(x=>x.trim()),es:p[3]});
  else bad.push(i+1)});return{cards,bad}}
 const plainText=x=>x.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
-async function collect(list,msg,limit){const have=new Set(all('v').map(c=>word(c).toLowerCase())),found=[];let tried=0,last;
- for(const w of list){if(found.length>=limit||tried>=limit*3)break;tried++;last=w;if(have.has(w))continue;msg.textContent=`Preparando tarjetas… ${found.length} de ${limit}`;
-  try{const c=await lookup(w);if(c)found.push({k:'v',...c})}catch(e){if(e.message=='traductor')break}}
- return{found,last}}
-function preview(found,out,msg,deckName,after){
- msg.textContent=found.length?'Revisa las traducciones (son automáticas), desmarca las que no quieras y guarda.':'No se ha podido crear ninguna tarjeta. Inténtalo más tarde.';
- const rows=found.map(c=>{const on=el('input',{type:'checkbox',checked:true,style:'width:auto'}),a=el('input',{value:c.a,ariaLabel:'Traducción de la palabra'}),es=el('input',{value:c.es,ariaLabel:'Traducción de la frase'});
-  return{c,on,a,es,node:box(el('label',{},on,' ',full(c)),el('small',{},'Palabra: '+word(c)),a,es)}});
- out.replaceChildren(...rows.map(r=>r.node));
- if(rows.length)out.append(btn('Guardar tarjetas',()=>{const sel=rows.filter(r=>r.on.checked&&r.a.value.trim()).map(r=>({...r.c,a:r.a.value.trim(),es:r.es.value.trim()}));
-  if(sel.length){addDeck(deckName,sel);after?.();show('v')}},'main'));
- out.scrollIntoView({block:'nearest'})}
 function addView(){
- const search=el('input',{id:'search',type:'search',placeholder:'Ej.: 5000 palabras, phrasal verbs, viajes…'}),results=el('div',{className:'col'}),out=el('div',{className:'col'}),msg=el('div',{ariaLive:'polite'});
- let catalog=[],busy=false;
- const run=async f=>{if(busy)return;busy=true;out.replaceChildren();msg.textContent='Buscando…';msg.scrollIntoView({block:'nearest'});
-  try{await f()}catch(e){msg.textContent='No se ha podido conectar con el servicio. Revisa la conexión e inténtalo más tarde.'}busy=false};
- const item=(title,desc,label,f)=>box(el('h2',{},title),el('small',{},desc),btn(label,f));
+ const search=el('input',{id:'search',type:'search',placeholder:'Ej.: palabras técnicas, viajes, cocina…'}),results=el('div',{className:'col'});
+ let catalog=[],timer,turn=0;
+ const item=(title,info,id,add)=>{const d=S.decks.find(x=>x.src==id);
+  const b=btn(d?'Ya añadida':'Añadir lista',async()=>{b.disabled=true;b.textContent='Añadiendo…';try{await add();render()}catch(e){b.disabled=false;b.textContent='No se ha podido. Reintentar'}},d?'':'main');
+  b.disabled=!!d;return box(el('h2',{},title),el('small',{},info),b)};
  const render=()=>{
-  const q=plainText(search.value.trim()),terms=q.split(/\s+/).filter(t=>t&&!['las','los','de','del','mas','palabras','ingles','importantes','the','mazo'].includes(t));
-  const match=text=>terms.every(t=>/^\d+$/.test(t)||plainText(text).includes(t));
-  const num=+(q.match(/\d+/)||[0])[0];
-  const list=catalog.filter(m=>match(`${m.name} ${m.desc} ${m.tags}`)&&!(num&&!terms.some(t=>!/^\d+$/.test(t)))).map(m=>{
-   const has=S.decks.some(d=>d.src==m.id);
-   return item(m.name,`${m.desc} · ${m.n} tarjetas revisadas a mano por Claude`,has?'Ya añadido':'Añadir mazo',()=>has||run(async()=>{
-    const r=await fetch(`mazos/${m.id}.txt`);if(!r.ok)throw 0;const{cards}=parse(await r.text());
-    S.decks.push({name:m.name,src:m.id,cards:cards.map((c,i)=>({...c,id:`m-${m.id}-${i}`}))});save();msg.textContent=`Añadido «${m.name}».`;render()}))});
-  const freqWords=/palabra|frecuen|usad|importante|word|\d{3}/.test(q)||!q;
-  if(freqWords)for(const[from,to]of RANGES){if(num&&from>=num)continue;
-   const key=`f${from}`,pos=S.cursor[key]||from;
-   list.push(item(`Palabras frecuentes ${from+1}–${to}`,`Lista por frecuencia (OpenSubtitles). Se crean de 10 en 10, con traducción automática. Recorridas: ${pos-from} de ${to-from}.`,pos>=to?'Completada':'Crear 10 tarjetas',()=>pos<to&&run(async()=>{
-    const r=await fetch(FREQ);if(!r.ok)throw 0;const words=(await r.text()).split('\n').map(l=>l.split(' ')[0]).slice(pos,to);
-    const{found,last}=await collect(words.filter(w=>/^[a-z]{3,}$/.test(w)),msg,10);
-    const end=words.indexOf(last)+1;
-    preview(found,out,msg,`Frecuentes ${from+1}–${to}`,()=>{S.cursor[key]=pos+end;save()})})))}
-  if(q&&!num)list.push(item(`Palabras sobre «${search.value.trim()}»`,'Mazo nuevo creado desde internet, con traducción automática.','Crear 10 tarjetas',()=>run(async()=>{
-   const topic=search.value.trim(),en=await translate(topic,'es|en').catch(()=>topic);
-   const words=(await get('https://api.datamuse.com/words?max=40&ml='+encodeURIComponent(en))).map(x=>x.word).filter(x=>/^[a-z]+$/.test(x));
-   const{found}=await collect(words,msg,10);preview(found,out,msg,topic)})));
-  results.replaceChildren(...list)};
+  const now=++turn,raw=search.value.trim();
+  const terms=plainText(raw).split(/\s+/).filter(t=>t&&!['las','los','de','del','mas','palabras','palabra','ingles','lista','listas'].includes(t)).map(t=>t.length>4?t.replace(/(as|os|es|a|o|s)$/,''):t);
+  results.replaceChildren();if(!raw)return;
+  const match=text=>terms.every(t=>plainText(text).includes(t));
+  for(const src of SOURCES.filter(x=>match(`${x.name} ${x.tags}`))){
+   const holder=el('div',{},box(el('h2',{},src.name),el('small',{},'Contando palabras…')));results.append(holder);
+   const show=n=>{if(now==turn)holder.replaceChildren(item(src.name,`${n} palabras · ${src.from}`,src.id,async()=>addList(src.name,src.id,await load(src))))};
+   if(src.size)show(src.size);else load(src).then(l=>show(l.length)).catch(()=>holder.replaceChildren(box(el('h2',{},src.name),el('small',{},'No disponible ahora.'))))}
+  for(const m of catalog.filter(m=>match(`${m.name} ${m.desc} ${m.tags}`)))results.append(item(m.name,`${m.n} tarjetas · preparadas por Claude`,m.id,async()=>{
+   const r=await fetch(`mazos/${m.id}.txt`);if(!r.ok)throw 0;
+   S.decks.push({name:m.name,src:m.id,cards:parse(await r.text()).cards.map((c,i)=>({...c,id:`m-${m.id}-${i}`}))});save()}));
+  clearTimeout(timer);
+  timer=setTimeout(async()=>{try{
+   const topic=terms.length?raw.replace(/(^|\s)(palabras?|listas?)(?=\s|$)/gi,' ').trim():'';if(!topic)return;
+   const en=await translate(topic,'es|en').catch(()=>topic);
+   const items=(await get('https://api.datamuse.com/words?max=100&ml='+encodeURIComponent(en))).map(x=>x.word).filter(w=>/^[a-z]{3,}$/.test(w)).map(w=>({w,def:''}));
+   const id='topic-'+plainText(topic).replace(/\W+/g,'-');
+   if(now==turn&&items.length)results.append(item(`Relacionadas con «${topic}»`,`${items.length} palabras · Datamuse`,id,async()=>addList(topic,id,items)))
+  }catch(e){}},700)};
  search.oninput=render;
  const name=el('input',{id:'dname',placeholder:'Nombre del mazo'}),paste=el('textarea',{id:'paste',rows:5,placeholder:'Vocabulario: I need to [borrow] it. | tomar prestado | Necesito que me lo prestes.\nGramática: She ___ tea. | drinks | drink,drinking,drank | Presente simple: -s con she.'}),pmsg=el('div',{ariaLive:'polite'});
  const imp=()=>{const{cards,bad}=parse(paste.value);
   if(bad.length||!cards.length){pmsg.textContent=bad.length?'Revisa el formato de las líneas: '+bad.join(', '):'Pega al menos una línea.';return}
   addDeck(name.value.trim()||'Mazo importado',cards);pmsg.textContent=`Guardadas ${cards.length} tarjetas.`;paste.value=''};
- $('view').replaceChildren(box(el('h2',{},'Buscar mazos'),search),msg,out,results,
+ $('view').replaceChildren(box(el('h2',{},'Buscar listas'),search),el('div',{id:'fill',ariaLive:'polite',textContent:fillMsg}),results,
   box(el('h2',{},'Pegar mis tarjetas'),name,el('small',{},'Una por línea. Sirve para vocabulario y gramática.'),paste,btn('Guardar',imp),pmsg),
-  ...(S.decks.length?[box(el('h2',{},'Tus mazos'),...S.decks.map((d,i)=>el('div',{className:'row'},el('span',{},`${d.name} (${d.cards.length})`),btn('Borrar',()=>{if(confirm(`¿Borrar «${d.name}»?`)){d.cards.forEach(c=>delete S.cards[c.id]);S.decks.splice(i,1);save();addView()}}))))]:[]));
- render();
- fetch('mazos/catalogo.json').then(r=>r.json()).then(x=>{catalog=x;render()}).catch(()=>{msg.textContent='No se ha podido cargar el catálogo de mazos.'})}
+  ...(S.decks.length?[box(el('h2',{},'Tus mazos'),...S.decks.map((d,i)=>el('div',{className:'row'},el('span',{},`${d.name} (${d.cards.length}${d.pending?.length?' de '+(d.cards.length+d.pending.length):''})`),btn('Borrar',()=>{if(confirm(`¿Borrar «${d.name}»?`)){d.cards.forEach(c=>delete S.cards[c.id]);S.decks.splice(i,1);save();addView()}}))))]:[]));
+ fetch('mazos/catalogo.json').then(r=>r.json()).then(x=>{catalog=x;render()}).catch(()=>{})}
 function dictation(){
- const pool=shuf(all('v')).sort((a,b)=>!!st(b)-!!st(a)).slice(0,10);
+ const pool=shuf(all('v').filter(c=>full(c)!=word(c))).sort((a,b)=>!!st(b)-!!st(a)).slice(0,10);
  const step=i=>{const c=pool[i];if(!c)return show('v');
   const inp=el('textarea',{id:'dict',rows:2,lang:'en',autocapitalize:'off',spellcheck:false,ariaLabel:'Escribe lo que oyes'}),res=el('div',{className:'col',ariaLive:'polite'});
   const clean=x=>norm(x).replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
@@ -209,7 +221,7 @@ function dictation(){
    res.replaceChildren(box(el('strong',{},ok?'Correcto':'La frase era:'),el('div',{lang:'en'},full(c)),el('div',{},c.es)),btn('Siguiente',()=>step(i+1),'main'))},'main');
   $('view').replaceChildren(box(el('small',{},`Dictado ${i+1} de ${pool.length} · escucha y escribe la frase`),el('div',{className:'row'},btn('🔊 Escuchar',()=>say(full(c),1)),btn('🐢 Despacio',()=>say(full(c),.65))),inp,check),res,btn('Salir',()=>show('v')))};
  step(0)}
-show('v');
+show('v');fillAll();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 </body>
