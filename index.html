@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inglés en contexto</title>
+<title>ENdeck</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -29,7 +29,7 @@ small,.mut{color:var(--mut)}meter{width:100%;height:12px}
 </head>
 <body>
 <main>
-<h1>Inglés en contexto</h1>
+<h1>ENdeck</h1>
 <nav class="row" id="tabs"><button data-t="v">Vocabulario</button><button data-t="g">Gramática</button><button data-t="add">Añadir</button><button data-t="stats">Progreso</button></nav>
 <div id="view" class="col"></div>
 </main>
@@ -111,7 +111,7 @@ function stats(){
   box(el('h2',{},'Mazos, del peor al mejor'),...(ranked.length?ranked.map(d=>el('div',{},`${d.n}: ${d.p} %`)):[el('div',{className:'mut'},'Todavía no hay respuestas.')])),
   box(el('h2',{},'Lo que más fallas'),...(hard.length?hard.slice(0,8).map(c=>el('div',{},`${label(c)} (${st(c).ko})`)):[el('div',{className:'mut'},'Sin fallos por ahora.')])),
   box(el('h2',{},'Ajustes y copia'),el('label',{htmlFor:'goal'},'Tarjetas nuevas al día en cada apartado'),goal,
-   btn('Descargar copia del progreso',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:`progreso-ingles-${day()}.json`});a.click()}),
+   btn('Descargar copia del progreso',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:`progreso-endeck-${day()}.json`});a.click()}),
    el('label',{htmlFor:'backup'},'Restaurar una copia'),file))}
 async function get(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
 async function translate(t){const r=await get('https://api.mymemory.translated.net/get?langpair=en|es&q='+encodeURIComponent(t));
