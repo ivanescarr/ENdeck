@@ -10,11 +10,12 @@
 
 ## Características
 
-- **Vocabulario y gramática** en apartados separados, con 8 lecciones y 96 tarjetas incluidas.
+- **Vocabulario y gramática** en apartados separados, con 8 lecciones incluidas y un catálogo de mazos temáticos.
 - **Repaso espaciado**: cada acierto aleja el siguiente repaso y cada fallo lo devuelve al principio.
 - **Explicación tras responder**: traducción de la frase o regla gramatical, nunca antes.
 - **Pronunciación** a velocidad normal o lenta, con una voz en inglés del dispositivo que se elige en **Progreso**.
-- **Mazos propios**: desde APIs externas o pegando tus tarjetas.
+- **Buscador de mazos**: temáticos, listas por frecuencia hasta 10.000 palabras, temas libres o tus propias tarjetas.
+- **Dictado**: escucha la frase y escríbela.
 - **Estadísticas**: aciertos, racha, fallos frecuentes y repasos previstos.
 - **Instalable** en el móvil, con funcionamiento sin conexión tras la primera carga.
 
@@ -25,7 +26,7 @@
 
 ## Añadir tarjetas
 
-En **Añadir** puedes buscar palabras por tema o pegar tus tarjetas, una por línea:
+En **Añadir** puedes buscar mazos o pegar tus tarjetas, una por línea:
 
 ```text
 I need to [borrow] it. | tomar prestado | Necesito que me lo prestes.
@@ -36,7 +37,7 @@ El primer formato es de vocabulario y el segundo de gramática (frase, respuesta
 
 ## Privacidad
 
-El progreso se guarda en el navegador de cada dispositivo y se puede exportar e importar desde **Progreso**. Al crear un mazo desde internet, el tema, las palabras y las frases de ejemplo se envían a los servicios indicados abajo.
+El progreso se guarda en el navegador de cada dispositivo y se puede exportar e importar desde **Progreso**. Al crear un mazo desde internet, el tema, las palabras y las frases de ejemplo pueden enviarse a los servicios indicados abajo.
 
 ## Desarrollo
 
@@ -54,6 +55,8 @@ Después abre <http://localhost:8000>.
 |---|---|
 | [Datamuse](https://www.datamuse.com/api/) | Palabras relacionadas con un tema |
 | [Free Dictionary API](https://dictionaryapi.dev/) | Definiciones y frases de ejemplo |
+| [Wiktionary](https://en.wiktionary.org/) | Ejemplos cuando faltan en el diccionario (CC BY-SA) |
+| [FrequencyWords](https://github.com/hermitdave/FrequencyWords) | Lista de palabras por frecuencia (CC BY-SA 4.0) |
 | [MyMemory](https://mymemory.translated.net/doc/spec.php) | Traducción automática |
 
 Las traducciones automáticas pueden contener errores. Cada servicio tiene sus propias condiciones de uso.

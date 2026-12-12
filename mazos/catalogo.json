@@ -1,0 +1,65 @@
+[
+ {
+  "id": "phrasal-verbs",
+  "name": "Phrasal verbs esenciales",
+  "desc": "Verbos con partícula muy usados al hablar",
+  "tags": "phrasal verbs verbos compuestos",
+  "n": 17
+ },
+ {
+  "id": "irregulares",
+  "name": "Verbos irregulares en pasado",
+  "desc": "Elige la forma correcta",
+  "tags": "verbos irregulares pasado gramatica past",
+  "n": 15
+ },
+ {
+  "id": "trabajo",
+  "name": "Inglés para el trabajo",
+  "desc": "Oficina, correos y proyectos",
+  "tags": "trabajo oficina empresa business work",
+  "n": 16
+ },
+ {
+  "id": "viajes",
+  "name": "Viajes",
+  "desc": "Aeropuerto, hotel y ciudad",
+  "tags": "viajes turismo aeropuerto hotel travel",
+  "n": 12
+ },
+ {
+  "id": "tecnologia",
+  "name": "Tecnología y desarrollo",
+  "desc": "Vocabulario técnico",
+  "tags": "tecnologia programacion informatica software",
+  "n": 12
+ },
+ {
+  "id": "conectores",
+  "name": "Conectores para hablar mejor",
+  "desc": "Enlaza ideas con naturalidad",
+  "tags": "conectores enlaces linkers gramatica hablar",
+  "n": 12
+ },
+ {
+  "id": "falsos-amigos",
+  "name": "Falsos amigos",
+  "desc": "Palabras que engañan",
+  "tags": "falsos amigos false friends",
+  "n": 11
+ },
+ {
+  "id": "preposiciones",
+  "name": "Preposiciones",
+  "desc": "in, on, at y verbos con preposición",
+  "tags": "preposiciones gramatica in on at",
+  "n": 12
+ },
+ {
+  "id": "tiempos",
+  "name": "Tiempos verbales mezclados",
+  "desc": "Elige el tiempo adecuado",
+  "tags": "tiempos verbales gramatica verbos tenses",
+  "n": 10
+ }
+]

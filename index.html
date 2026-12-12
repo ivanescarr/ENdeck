@@ -42,7 +42,7 @@ const box=(...k)=>el('section',{className:'box'},...k);
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
 const norm=x=>x.trim().toLowerCase().replace(/’/g,"'");
-let S={cards:{},days:{},decks:[],goal:8},tab='v',queue=[];
+let S={cards:{},days:{},decks:[],goal:8,cursor:{}},tab='v',queue=[];
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('No se ha podido guardar el progreso en este navegador.')}};
 const decks=k=>[...BASE.map((u,i)=>({name:`${i+1}. ${u.n}`,tip:u.tip,cards:u.c})),...S.decks].map(d=>({...d,cards:d.cards.filter(c=>!k||c.k==k)})).filter(d=>d.cards.length);
@@ -74,6 +74,7 @@ function home(k){
  const d=due(k),n=fresh(k);
  const top=box(el('p',{className:'q'},d.length+n.length?`Hoy: ${d.length} para repasar y ${n.length} nuevas`:'Has terminado por hoy'));
  if(d.length+n.length)top.append(btn('Empezar',()=>run([...shuf(d),...n]),'main'));
+ if(k=='v')top.append(btn('🎧 Dictado',dictation));
  $('view').replaceChildren(top,...decks(k).map(x=>{const seen=x.cards.filter(st).length;
   return box(el('h2',{},x.name),el('small',{},`${seen} de ${x.cards.length} vistas`),el('meter',{max:x.cards.length,value:seen}),
    btn('Practicar este mazo',()=>run(shuf(x.cards.map(c=>({...c,tip:x.tip}))))))}))}
@@ -128,48 +129,86 @@ function stats(){
    btn('Descargar copia del progreso',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:`progreso-endeck-${day()}.json`});a.click()}),
    el('label',{htmlFor:'backup'},'Restaurar una copia'),file))}
 async function get(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
-async function translate(t){const r=await get('https://api.mymemory.translated.net/get?langpair=en|es&q='+encodeURIComponent(t));
+async function translate(t,pair='en|es'){const r=await get(`https://api.mymemory.translated.net/get?langpair=${pair}&q=`+encodeURIComponent(t));
  if(+r.responseStatus!=200)throw new Error('traductor');return r.responseData.translatedText}
+const strip=h=>(new DOMParser().parseFromString(h,'text/html').body.textContent||'').trim();
+async function senses(w){
+ try{return(await get('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w))).flatMap(e=>e.meanings).flatMap(m=>m.definitions).map(d=>({def:d.definition,ex:d.example?[d.example]:[]}))}catch(e){return[]}}
+async function wiktionary(w){
+ try{return((await get('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(w))).en||[]).flatMap(m=>m.definitions).map(d=>({def:strip(d.definition||''),ex:(d.examples||[]).map(strip)}))}catch(e){return[]}}
 async function lookup(w){
- const r=await get('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));
  const re=new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*','i');
- for(const e of r)for(const m of e.meanings)for(const d of m.definitions)if(d.example&&re.test(d.example)&&!/[\[\]]/.test(d.example)){
-  const hit=d.example.match(re)[0];
-  return{q:d.example.replace(hit,`[${hit}]`),a:(await translate(w)).toLowerCase(),es:await translate(d.example),def:d.definition}}
+ for(const source of[senses,wiktionary])for(const d of await source(w))for(const ex of d.ex)if(ex.length<120&&re.test(ex)&&!/[\[\]|]/.test(ex)){
+  const hit=ex.match(re)[0];
+  return{q:ex.replace(hit,`[${hit}]`),a:(await translate(w)).toLowerCase(),es:await translate(ex),def:d.def}}
  return null}
 function addDeck(name,cards){const id='c'+Date.now();S.decks.push({name,cards:cards.map((c,i)=>({...c,id:`${id}-${i}`}))});save()}
+const FREQ='https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt';
+const RANGES=[[200,1000],[1000,2000],[2000,3000],[3000,4000],[4000,5000],[5000,10000]];
+function parse(text){const cards=[],bad=[];text.split('\n').forEach((l,i)=>{if(!l.trim())return;const p=l.split('|').map(x=>x.trim());
+ if(p.length==3&&/\[[^\]]+\]/.test(p[0])&&p[1])cards.push({k:'v',q:p[0],a:p[1],es:p[2]});
+ else if(p.length==4&&p[0].includes('___')&&p[1]&&p[2])cards.push({k:'g',q:p[0],a:p[1],w:p[2].split(',').map(x=>x.trim()),es:p[3]});
+ else bad.push(i+1)});return{cards,bad}}
+const plainText=x=>x.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+async function collect(list,msg,limit){const have=new Set(all('v').map(c=>word(c).toLowerCase())),found=[];let tried=0,last;
+ for(const w of list){if(found.length>=limit||tried>=limit*3)break;tried++;last=w;if(have.has(w))continue;msg.textContent=`Preparando tarjetas… ${found.length} de ${limit}`;
+  try{const c=await lookup(w);if(c)found.push({k:'v',...c})}catch(e){if(e.message=='traductor')break}}
+ return{found,last}}
+function preview(found,out,msg,deckName,after){
+ msg.textContent=found.length?'Revisa las traducciones (son automáticas), desmarca las que no quieras y guarda.':'No se ha podido crear ninguna tarjeta. Inténtalo más tarde.';
+ const rows=found.map(c=>{const on=el('input',{type:'checkbox',checked:true,style:'width:auto'}),a=el('input',{value:c.a,ariaLabel:'Traducción de la palabra'}),es=el('input',{value:c.es,ariaLabel:'Traducción de la frase'});
+  return{c,on,a,es,node:box(el('label',{},on,' ',full(c)),el('small',{},'Palabra: '+word(c)),a,es)}});
+ out.replaceChildren(...rows.map(r=>r.node));
+ if(rows.length)out.append(btn('Guardar tarjetas',()=>{const sel=rows.filter(r=>r.on.checked&&r.a.value.trim()).map(r=>({...r.c,a:r.a.value.trim(),es:r.es.value.trim()}));
+  if(sel.length){addDeck(deckName,sel);after?.();show('v')}},'main'));
+ out.scrollIntoView({block:'nearest'})}
 function addView(){
- const name=el('input',{id:'dname',placeholder:'Nombre del mazo'}),topic=el('input',{id:'topic',placeholder:'Tema en inglés: travel, cooking…'}),
-  words=el('textarea',{id:'words',rows:3,placeholder:'O tus palabras en inglés, separadas por comas'}),out=el('div',{className:'col'}),msg=el('div',{ariaLive:'polite'});
- const search=btn('Buscar palabras',async()=>{
-  search.disabled=true;out.replaceChildren();msg.textContent='Buscando…';
-  try{
-   let list=words.value.split(/[,\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean).slice(0,15);
-   if(!list.length&&topic.value.trim())list=(await get('https://api.datamuse.com/words?max=40&ml='+encodeURIComponent(topic.value.trim()))).map(x=>x.word).filter(x=>/^[a-z]+$/.test(x));
-   if(!list.length){msg.textContent='Escribe un tema o alguna palabra.';search.disabled=false;return}
-   const have=new Set(all('v').map(c=>word(c).toLowerCase())),found=[],missed=[];
-   for(const w of list){if(found.length>=10)break;if(have.has(w))continue;msg.textContent=`Buscando «${w}»… ${found.length} listas`;
-    try{const c=await lookup(w);c?found.push({k:'v',...c}):missed.push(w)}catch(e){missed.push(w)}}
-   msg.textContent=found.length?'Revisa las traducciones (son automáticas), desmarca las que no quieras y guarda.':'No se ha encontrado ninguna. Prueba otras palabras o inténtalo más tarde.';
-   if(missed.length&&words.value.trim())msg.textContent+=' Sin resultado: '+missed.join(', ')+'.';
-   const rows=found.map(c=>{const on=el('input',{type:'checkbox',checked:true,style:'width:auto'}),a=el('input',{value:c.a,ariaLabel:'Traducción de la palabra'}),es=el('input',{value:c.es,ariaLabel:'Traducción de la frase'});
-    return{c,on,a,es,node:box(el('label',{},on,' ',c.q.replace(/[\[\]]/g,'')),el('small',{},'Palabra: '+word(c)),a,es)}});
-   out.replaceChildren(...rows.map(r=>r.node));
-   if(rows.length)out.append(btn('Guardar mazo',()=>{const sel=rows.filter(r=>r.on.checked&&r.a.value.trim()).map(r=>({...r.c,a:r.a.value.trim(),es:r.es.value.trim()}));
-    if(sel.length){addDeck(name.value.trim()||topic.value.trim()||'Mis palabras',sel);show('v')}},'main'));
-  }catch(e){msg.textContent='No se ha podido conectar con el servicio. Revisa la conexión e inténtalo más tarde.'}
-  search.disabled=false},'main');
- const paste=el('textarea',{id:'paste',rows:5,placeholder:'Vocabulario: I need to [borrow] it. | tomar prestado | Necesito que me lo prestes.\nGramática: She ___ tea. | drinks | drink,drinking,drank | Presente simple: -s con she.'}),pmsg=el('div',{ariaLive:'polite'});
- const imp=()=>{const cards=[],bad=[];paste.value.split('\n').forEach((l,i)=>{if(!l.trim())return;const p=l.split('|').map(x=>x.trim());
-   if(p.length==3&&/\[[^\]]+\]/.test(p[0])&&p[1])cards.push({k:'v',q:p[0],a:p[1],es:p[2]});
-   else if(p.length==4&&p[0].includes('___')&&p[1]&&p[2])cards.push({k:'g',q:p[0],a:p[1],w:p[2].split(',').map(x=>x.trim()),es:p[3]});
-   else bad.push(i+1)});
+ const search=el('input',{id:'search',type:'search',placeholder:'Ej.: 5000 palabras, phrasal verbs, viajes…'}),results=el('div',{className:'col'}),out=el('div',{className:'col'}),msg=el('div',{ariaLive:'polite'});
+ let catalog=[],busy=false;
+ const run=async f=>{if(busy)return;busy=true;out.replaceChildren();msg.textContent='Buscando…';msg.scrollIntoView({block:'nearest'});
+  try{await f()}catch(e){msg.textContent='No se ha podido conectar con el servicio. Revisa la conexión e inténtalo más tarde.'}busy=false};
+ const item=(title,desc,label,f)=>box(el('h2',{},title),el('small',{},desc),btn(label,f));
+ const render=()=>{
+  const q=plainText(search.value.trim()),terms=q.split(/\s+/).filter(t=>t&&!['las','los','de','del','mas','palabras','ingles','importantes','the','mazo'].includes(t));
+  const match=text=>terms.every(t=>/^\d+$/.test(t)||plainText(text).includes(t));
+  const num=+(q.match(/\d+/)||[0])[0];
+  const list=catalog.filter(m=>match(`${m.name} ${m.desc} ${m.tags}`)&&!(num&&!terms.some(t=>!/^\d+$/.test(t)))).map(m=>{
+   const has=S.decks.some(d=>d.src==m.id);
+   return item(m.name,`${m.desc} · ${m.n} tarjetas revisadas a mano por Claude`,has?'Ya añadido':'Añadir mazo',()=>has||run(async()=>{
+    const r=await fetch(`mazos/${m.id}.txt`);if(!r.ok)throw 0;const{cards}=parse(await r.text());
+    S.decks.push({name:m.name,src:m.id,cards:cards.map((c,i)=>({...c,id:`m-${m.id}-${i}`}))});save();msg.textContent=`Añadido «${m.name}».`;render()}))});
+  const freqWords=/palabra|frecuen|usad|importante|word|\d{3}/.test(q)||!q;
+  if(freqWords)for(const[from,to]of RANGES){if(num&&from>=num)continue;
+   const key=`f${from}`,pos=S.cursor[key]||from;
+   list.push(item(`Palabras frecuentes ${from+1}–${to}`,`Lista por frecuencia (OpenSubtitles). Se crean de 10 en 10, con traducción automática. Recorridas: ${pos-from} de ${to-from}.`,pos>=to?'Completada':'Crear 10 tarjetas',()=>pos<to&&run(async()=>{
+    const r=await fetch(FREQ);if(!r.ok)throw 0;const words=(await r.text()).split('\n').map(l=>l.split(' ')[0]).slice(pos,to);
+    const{found,last}=await collect(words.filter(w=>/^[a-z]{3,}$/.test(w)),msg,10);
+    const end=words.indexOf(last)+1;
+    preview(found,out,msg,`Frecuentes ${from+1}–${to}`,()=>{S.cursor[key]=pos+end;save()})})))}
+  if(q&&!num)list.push(item(`Palabras sobre «${search.value.trim()}»`,'Mazo nuevo creado desde internet, con traducción automática.','Crear 10 tarjetas',()=>run(async()=>{
+   const topic=search.value.trim(),en=await translate(topic,'es|en').catch(()=>topic);
+   const words=(await get('https://api.datamuse.com/words?max=40&ml='+encodeURIComponent(en))).map(x=>x.word).filter(x=>/^[a-z]+$/.test(x));
+   const{found}=await collect(words,msg,10);preview(found,out,msg,topic)})));
+  results.replaceChildren(...list)};
+ search.oninput=render;
+ const name=el('input',{id:'dname',placeholder:'Nombre del mazo'}),paste=el('textarea',{id:'paste',rows:5,placeholder:'Vocabulario: I need to [borrow] it. | tomar prestado | Necesito que me lo prestes.\nGramática: She ___ tea. | drinks | drink,drinking,drank | Presente simple: -s con she.'}),pmsg=el('div',{ariaLive:'polite'});
+ const imp=()=>{const{cards,bad}=parse(paste.value);
   if(bad.length||!cards.length){pmsg.textContent=bad.length?'Revisa el formato de las líneas: '+bad.join(', '):'Pega al menos una línea.';return}
   addDeck(name.value.trim()||'Mazo importado',cards);pmsg.textContent=`Guardadas ${cards.length} tarjetas.`;paste.value=''};
- $('view').replaceChildren(box(el('h2',{},'Nuevo mazo'),name),
-  box(el('h2',{},'Desde internet'),topic,words,search,msg),out,
-  box(el('h2',{},'Pegando tarjetas'),el('small',{},'Una por línea. Sirve para vocabulario y gramática.'),paste,btn('Guardar',imp),pmsg),
-  ...(S.decks.length?[box(el('h2',{},'Tus mazos'),...S.decks.map((d,i)=>el('div',{className:'row'},el('span',{},`${d.name} (${d.cards.length})`),btn('Borrar',()=>{if(confirm(`¿Borrar «${d.name}»?`)){d.cards.forEach(c=>delete S.cards[c.id]);S.decks.splice(i,1);save();addView()}}))))]:[]))}
+ $('view').replaceChildren(box(el('h2',{},'Buscar mazos'),search),msg,out,results,
+  box(el('h2',{},'Pegar mis tarjetas'),name,el('small',{},'Una por línea. Sirve para vocabulario y gramática.'),paste,btn('Guardar',imp),pmsg),
+  ...(S.decks.length?[box(el('h2',{},'Tus mazos'),...S.decks.map((d,i)=>el('div',{className:'row'},el('span',{},`${d.name} (${d.cards.length})`),btn('Borrar',()=>{if(confirm(`¿Borrar «${d.name}»?`)){d.cards.forEach(c=>delete S.cards[c.id]);S.decks.splice(i,1);save();addView()}}))))]:[]));
+ render();
+ fetch('mazos/catalogo.json').then(r=>r.json()).then(x=>{catalog=x;render()}).catch(()=>{msg.textContent='No se ha podido cargar el catálogo de mazos.'})}
+function dictation(){
+ const pool=shuf(all('v')).sort((a,b)=>!!st(b)-!!st(a)).slice(0,10);
+ const step=i=>{const c=pool[i];if(!c)return show('v');
+  const inp=el('textarea',{id:'dict',rows:2,lang:'en',autocapitalize:'off',spellcheck:false,ariaLabel:'Escribe lo que oyes'}),res=el('div',{className:'col',ariaLive:'polite'});
+  const clean=x=>norm(x).replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+  const check=btn('Comprobar',()=>{check.disabled=true;inp.disabled=true;const ok=clean(inp.value)==clean(full(c));
+   res.replaceChildren(box(el('strong',{},ok?'Correcto':'La frase era:'),el('div',{lang:'en'},full(c)),el('div',{},c.es)),btn('Siguiente',()=>step(i+1),'main'))},'main');
+  $('view').replaceChildren(box(el('small',{},`Dictado ${i+1} de ${pool.length} · escucha y escribe la frase`),el('div',{className:'row'},btn('🔊 Escuchar',()=>say(full(c),1)),btn('🐢 Despacio',()=>say(full(c),.65))),inp,check),res,btn('Salir',()=>show('v')))};
+ step(0)}
 show('v');
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>

@@ -1,0 +1,12 @@
+I can't [log in] to the system. | iniciar sesión | No puedo iniciar sesión en el sistema.
+We need to [fix] this bug. | arreglar | Tenemos que arreglar este error.
+The app is [running] slowly. | funcionando | La aplicación va lenta.
+Please [restart] your computer. | reiniciar | Reinicia el ordenador, por favor.
+We [store] the data in the cloud. | almacenamos | Almacenamos los datos en la nube.
+The [settings] are wrong. | ajustes | Los ajustes están mal.
+You should [update] your password. | actualizar | Deberías actualizar tu contraseña.
+The request [timed out]. | superó el tiempo de espera | La petición superó el tiempo de espera.
+We [released] a new version. | publicamos | Publicamos una versión nueva.
+Can you [reproduce] the error? | reproducir | ¿Puedes reproducir el error?
+The code needs a [review]. | revisión | El código necesita una revisión.
+This library is [outdated]. | obsoleta | Esta librería está obsoleta.

@@ -1,0 +1,12 @@
+Where is the [boarding] gate? | embarque | ¿Dónde está la puerta de embarque?
+My [luggage] is missing. | equipaje | Falta mi equipaje.
+I'd like to [check in]. | registrarme | Quiero registrarme.
+Is breakfast [included]? | incluido | ¿Está incluido el desayuno?
+A [return] ticket, please. | de ida y vuelta | Un billete de ida y vuelta, por favor.
+Could I have the [bill]? | cuenta | ¿Me trae la cuenta?
+The museum is [within] walking distance. | a (distancia de) | El museo está a un paseo.
+We [missed] the connection. | perdimos | Perdimos el enlace.
+Do I need to [change] trains? | cambiar de | ¿Tengo que cambiar de tren?
+Is this seat [taken]? | ocupado | ¿Está ocupado este asiento?
+How much is the [fare]? | tarifa, billete | ¿Cuánto cuesta el billete?
+Turn left at the [crossroads]. | cruce | Gira a la izquierda en el cruce.
