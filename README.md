@@ -12,7 +12,7 @@
 
 - **Vocabulario y gramática** en apartados separados, organizados en tres niveles.
 - **Niveles**: Intermedio, Avanzado y Profesional; cada uno se desbloquea al completar el anterior.
-- **Repaso espaciado**: cada acierto aleja el siguiente repaso y cada fallo lo devuelve al principio.
+- **Repaso espaciado**: cada acierto aleja el siguiente repaso (de 1 día hasta un año) y cada fallo lo devuelve al principio. Si se acumulan, van en tandas de 40 y se pausan las tarjetas nuevas.
 - **Explicación tras responder**: traducción de la frase o regla gramatical, nunca antes.
 - **Pronunciación** a velocidad normal o lenta, con una voz en inglés del dispositivo que se elige en **Progreso**.
 - **Buscador de listas** por tema, con el número de palabras de cada una. También puedes pegar tus tarjetas.

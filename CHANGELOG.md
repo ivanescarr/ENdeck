@@ -1,5 +1,9 @@
 # Cambios
 
+## 2026-12-13
+
+- Repasos más espaciados (hasta un año) y tandas de 40 como máximo para que no se acumulen.
+
 ## 2026-12-12
 
 - Nuevo diseño: navegación inferior, portada del día, unidades en lista y progreso en bloques.
