@@ -2,7 +2,7 @@
 
 ## 2026-12-13
 
-- Repasos más espaciados (hasta un año) y tandas de 40 como máximo para que no se acumulen.
+- Repasos más espaciados (1, 3, 16, 35, 90, 180 y 365 días) y tandas de 40 como máximo para que no se acumulen.
 
 ## 2026-12-12
 
