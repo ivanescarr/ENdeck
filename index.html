@@ -75,9 +75,10 @@ const LEVELS=[{id:'int',n:'Intermedio'},{id:'adv',n:'Avanzado'},{id:'pro',n:'Pro
 let units=BASE.map((u,i)=>({lv:0,name:`${i+1}. ${u.n}`,tip:u.tip,cards:u.c}));
 async function buildLevels(){
  const[dic,grammar]=await Promise.all([dictionary().then(d=>[...d.values()]),get('data/grammar.json')]);
- const out=units.slice();
+ const lessons=new Map(units.flatMap(u=>u.cards).map(c=>[c.id,c]));
+ const out=units.map(u=>({...u,cards:u.cards.filter(c=>c.k=='v')}));
  LEVELS.forEach((l,n)=>{
-  (grammar[l.id]||[]).forEach((u,i)=>out.push({lv:n,name:u.n,tip:u.tip,cards:u.c.map(([q,a,w,es],j)=>({id:`g-${l.id}-${u.n}-${j}`,k:'g',q,a,w,es}))}));
+  (grammar[l.id]||[]).forEach(u=>out.push({lv:n,name:u.n,tip:u.tip,tense:!!u.t,cards:[...(u.base||[]).map(id=>lessons.get(id)).filter(Boolean),...u.c.map(([q,a,w,es],j)=>({id:`g-${l.id}-${u.n}-${j}`,k:'g',q,a,w,es}))]}));
   const words=dic.slice(SPLIT[n],SPLIT[n+1]);
   for(let i=0;i*UNIT<words.length;i++)out.push({lv:n,name:`Vocabulario ${i+1}`,cards:words.slice(i*UNIT,(i+1)*UNIT)})});
  units=out}
@@ -125,6 +126,15 @@ function streakDays(){let n=0;for(let o=S.days[day()]?0:-1;S.days[day(o)];o--)n+
 let viewLevel={};
 function header(){const n=streakDays();$('streak').textContent=`🔥 ${n} ${n==1?'día':'días'}`}
 const bar=(value,max)=>el('progress',{value,max:max||1});
+// Bloques que combinan tiempos: uno de cada bloque del nivel y, a partir del segundo nivel, también alguno anterior.
+function mixedBlocks(n,size=14){
+ const pick=l=>units.filter(u=>u.tense&&l(u.lv)).map(u=>u.cards.map(c=>({...c,tip:u.tip})));
+ const own=pick(l=>l==n),old=pick(l=>l<n).flat(),cards=[];
+ for(let i=0;own.some(c=>c[i]);i++){for(const c of own)if(c[i])cards.push(c[i]);if(old.length)cards.push(old[i*7%old.length])}
+ const unique=[...new Map(cards.map(c=>[c.id,c])).values()],out=[];
+ for(let i=0;i<unique.length;i+=size)out.push({name:`Mezcla ${out.length+1}`,cards:unique.slice(i,i+size)});
+ if(out.length>1&&out.at(-1).cards.length<size/2){const rest=out.pop().cards;out.at(-1).cards.push(...rest)}
+ return out}
 function home(k){
  header();
  const pending=due(k).sort((a,b)=>st(a).due.localeCompare(st(b).due)),d=pending.slice(0,ROUND),n=pending.length>ROUND?[]:fresh(k),t=S.days[day()],done=t?t.ok+t.ko:0,count=d.length+n.length;
@@ -134,19 +144,25 @@ function home(k){
  hero.classList.add('hero');
  if(k=='v')hero.append(btn('🎧 Dictado',dictation));
  if(notice)hero.append(el('small',{},notice));
- const top_=unlocked(k),sel=Math.min(viewLevel[k]??top_,top_);save();
- const levels=el('div',{className:'seg'},...LEVELS.map((l,i)=>{const b=btn(i>top_?`🔒 ${l.n}`:l.n,()=>{viewLevel[k]=i;home(k)});b.disabled=i>top_;b.setAttribute('aria-pressed',i==sel);return b}));
+ const top_=unlocked(k),sel=viewLevel[k]??top_,locked=sel>top_;save();
+ const levels=el('div',{className:'seg'},...LEVELS.map((l,i)=>{const b=btn(i>top_?`🔒 ${l.n}`:l.n,()=>{viewLevel[k]=i;home(k)});b.setAttribute('aria-pressed',i==sel);return b}));
  const x=levelState(sel,k),info=box(el('div',{className:'line'},el('h2',{},`Nivel ${LEVELS[sel].n}`),el('span',{},`${Math.floor(100*x.learned/(x.total||1))} %`)),bar(x.learned,x.total),
   el('small',{},`${x.learned} de ${x.total} aprendidas · ${x.seen} vistas`+(sel<2?`. ${LEVELS[sel+1].n} se abre al verlas todas y aprender el 80 %.`:'')));
  const unit=u=>{const cards=u.cards.filter(c=>!S.hidden[c.id]).map(c=>({...c,a:S.edits[c.id]||c.a,tip:u.tip})),seen=cards.filter(st).length;
   return el('div',{className:'item'},el('div',{},el('strong',{},u.name.replace(/^\d+\. /,'')),el('small',{},`${seen} de ${cards.length} vistas`)),btn('Practicar',()=>run(shuf(cards))),bar(seen,cards.length))};
  const list=items=>el('div',{className:'list'},...items.map(unit));
+ const preview=items=>el('div',{className:'list'},...items.map(u=>el('div',{className:'item'},el('div',{},el('strong',{},u.name),el('small',{},`${u.cards.filter(c=>c.k==k).length} tarjetas`)),el('span',{},'🔒'))));
  const mine=units.filter(u=>u.lv==sel&&u.cards.some(c=>c.k==k)),current=mine.find(u=>u.cards.some(c=>!st(c)&&!S.hidden[c.id]))||mine[0];
  const rest=el('div',{className:'col'});
  const more=btn(`Ver las ${mine.length} unidades`,()=>{const open=rest.childElementCount;rest.replaceChildren(...(open?[]:[list(mine)]));more.textContent=open?`Ver las ${mine.length} unidades`:'Ocultar unidades'});
  const own=S.decks.map(d=>({...d,cards:d.cards.filter(c=>c.k==k)})).filter(d=>d.cards.length);
- $('view').replaceChildren(hero,levels,info,...(current?[el('h3',{},'Continúa por aquí'),list([current]),more,rest]:[]),
-  ...(own.length?[el('h3',{},'Mis listas'),list(own)]:[]))}
+ const tenses=mine.filter(u=>u.tense),others=mine.filter(u=>!u.tense);
+ const mixed=k=='g'?mixedBlocks(sel):[];
+ const groups=(draw)=>[...(tenses.length?[el('h3',{},'Tiempos verbales'),draw(tenses)]:[]),...(others.length?[el('h3',{},'Otros temas'),draw(others)]:[])];
+ const body=locked?[el('h3',{},`Se abre al completar ${LEVELS[sel-1].n}. Esto es lo que contiene:`),...(k=='g'?groups(preview):[preview(mine)])]
+  :k=='g'?[...groups(list),...(mixed.length?[el('h3',{},'Tiempos mezclados'),list(mixed)]:[])]
+  :current?[el('h3',{},'Continúa por aquí'),list([current]),more,rest]:[];
+ $('view').replaceChildren(hero,levels,info,...body,...(own.length?[el('h3',{},'Mis listas'),list(own)]:[]))}
 const back=()=>show(tab=='g'?'g':'v');
 function summary(){
  const total=session.ok+session.ko.length;if(!total)return back();

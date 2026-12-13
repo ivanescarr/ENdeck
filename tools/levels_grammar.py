@@ -1,5 +1,6 @@
 """Genera data/grammar.json con las unidades de gramática de cada nivel. Uso: python3 tools/levels_grammar.py"""
 import json
+from tenses import T
 U = {}
 def unit(level, name, tip, rows):
     cards = []
@@ -131,5 +132,27 @@ Can you ___ me a favour?|do|make,take,give out|Do a favour.
 The changes will ___ effect in June.|take|make,do,have got|Take effect: entrar en vigor.
 We must ___ attention to the figures.|pay|put,give out,do|Pay attention.
 They ___ an agreement after long talks.|reached|arrived,made up to,got at|Reach an agreement.""")
+# Tarjetas de las lecciones base (index.html) que pasan a un bloque; conservan su id y su progreso.
+MOVE = {"Present simple": "u1g0 u1g2 u1g3", "Present continuous": "u1g1 u4g2", "Past simple": "u2g0 u2g3",
+        "Past continuous": "u2g1", "Past perfect": "u2g2", "Present perfect": "u3g0 u3g1 u3g2 u3g3",
+        "Futuro con will": "u4g1", "Futuro con going to": "u4g0", "Future perfect": "u4g3",
+        "Pasiva": "u5g0 u5g1 u5g2 u5g3", "Modales": "u6g0 u6g1 u6g2 u6g3",
+        "Condicionales": "u7g0 u7g1 u7g2 u7g3", "Gerundio o infinitivo": "u8g0 u8g1 u8g2 u8g3"}
+tenses = {}
+for level, name, tip, rows in T:
+    unit(level, name, tip, rows)
+    u = U[level].pop()
+    u["t"] = 1
+    tenses.setdefault(level, []).append(u)
+for level, list_ in tenses.items():
+    U[level] = list_ + U[level]
+for name, tip in (("Pasiva", "be en el tiempo que toque + participio."), ("Modales", "can, should, must, might + verbo base, sin to."),
+                  ("Condicionales", "1º if + presente, will. 2º if + pasado, would. 3º if + had + participio, would have."),
+                  ("Gerundio o infinitivo", "Tras enjoy y preposiciones va -ing; tras decide o want, to + verbo.")):
+    U["int"].append({"n": name, "tip": tip, "c": []})
+for level in U.values():
+    for u in level:
+        if u["n"] in MOVE:
+            u["base"] = MOVE[u["n"]].split()
 json.dump(U, open("data/grammar.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 print({k: sum(len(u["c"]) for u in v) for k, v in U.items()})

@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+- Gramática en bloques por tiempo verbal, repartidos en los tres niveles, con bloques de tiempos mezclados en cada nivel. Los niveles bloqueados enseñan su contenido.
 - Repasos más espaciados (1, 3, 16, 35, 90, 180 y 365 días) y tandas de 40 como máximo para que no se acumulen.
 
 ## 2026-12-12
