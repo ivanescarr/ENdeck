@@ -106,9 +106,12 @@ const tts=window.speechSynthesis;
 const lang=v=>v.lang.replace('_','-').toLowerCase();
 const score=v=>(/natural|neural|premium|enhanced|mejorad/i.test(v.name+v.voiceURI)?8:0)+(/google|siri|daniel|samantha|kate|serena|sonia|libby|ryan/i.test(v.name)?4:0)+(lang(v)=='en-gb'?2:lang(v)=='en-us'?1:0);
 const voices=()=>(tts?tts.getVoices():[]).filter(v=>/^en(-|$)/.test(lang(v))&&!/albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|fred|good news|jester|junior|kathy|organ|superstar|ralph|trinoids|whisper|zarvox|eloquence|espeak|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i.test(v.name)).sort((a,b)=>score(b)-score(a));
+if(tts)tts.getVoices();
 const NOVOICE='Tu dispositivo no tiene una voz en inglés disponible. Instala una en los ajustes de voz del sistema y vuelve a abrir la app.';
 let sayTurn=0,sayTimer;
 function say(text,rate){if(!tts)return alert('Este navegador no puede leer en voz alta.');
+ if(!tts.getVoices().length&&!say.waited){// la primera vez el navegador aún no ha cargado las voces: esperar un momento
+  say.waited=true;const go=()=>{clearTimeout(say.t);tts.onvoiceschanged=null;say(text,rate)};tts.onvoiceschanged=go;say.t=setTimeout(go,1000);return}
  const list=voices(),v=list.find(x=>x.voiceURI==S.voice)||list[0];
  if(!v&&tts.getVoices().length)return alert(NOVOICE);
  const turn=++sayTurn;clearTimeout(sayTimer);tts.cancel();
@@ -195,7 +198,7 @@ function card(){
     tools.replaceChildren(i,btn('Guardar',()=>{const v=i.value.trim();if(!v)return;S.edits[c.id]=c.a=v;save();mean.textContent=`${base} = ${v}`;tools.replaceChildren(el('small',{},'Guardado.'))},'main'));i.focus()}))}
   else{why.append(el('div',{},c.es));if(c.tip)why.append(el('small',{},c.tip))}
   tools.append(btn('No mostrar más',()=>{S.hidden[c.id]=true;queue=queue.filter(x=>x.id!=c.id);save();card()}));
-  if(S.auto&&voices().length)say(full(c),1);
+  if(S.auto)say(full(c),1);
   const nx=btn('Siguiente',card,'main');after.append(why,el('small',{},'Escucha y repite la frase en voz alta.'),nx,tools);nx.focus({preventScroll:true})};
  let hint;
  if(write){hint=`Escribe en inglés: «${c.a}» (empieza por «${w[0]}»)`;

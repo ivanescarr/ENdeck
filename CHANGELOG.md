@@ -3,6 +3,7 @@
 ## 2026-12-22
 
 - Dictado: la frase se lee sola al aparecer.
+- Corregido: la primera tarjeta no se leía porque las voces aún no estaban cargadas.
 - La casilla para escribir se ve más: recuadro azul, brillo y cursor activo.
 
 ## 2026-12-13
