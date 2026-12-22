@@ -1,5 +1,9 @@
 # Cambios
 
+## 2026-12-22
+
+- Dictado: la frase se lee sola al aparecer.
+
 ## 2026-12-13
 
 - Gramática en bloques por tiempo verbal, repartidos en los tres niveles, con bloques de tiempos mezclados en cada nivel. Los niveles bloqueados enseñan su contenido.
