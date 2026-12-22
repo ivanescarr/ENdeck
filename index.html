@@ -47,6 +47,11 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 .tabs button[aria-pressed=true]{color:var(--acc);font-weight:700}.tabs button[aria-pressed=true] i{background:var(--soft)}
 .diff span{padding:0 2px}.diff .bad{color:var(--no);text-decoration:underline wavy}
 .verdict{font-size:1.15rem;font-weight:700}.verdict.good{color:var(--ok)}.verdict.bad{color:var(--no)}
+#typed,#dict{border:2px solid var(--acc);background:var(--card);font-size:1.15rem;caret-color:var(--acc);box-shadow:0 0 0 4px var(--soft);animation:glow 1.4s ease-in-out infinite}
+#typed:focus,#dict:focus{outline:0;box-shadow:0 0 0 5px var(--soft),0 0 0 7px var(--acc);animation:none}
+#typed:disabled,#dict:disabled{animation:none;box-shadow:none;opacity:.7}
+@keyframes glow{50%{box-shadow:0 0 0 7px var(--soft)}}
+@media(prefers-reduced-motion:reduce){#typed,#dict{animation:none}}
 label.check{display:flex;gap:10px;align-items:center}label.check input{width:20px;height:20px}
 .days{display:flex;gap:5px;align-items:flex-end;height:80px}.days i{flex:1;background:var(--acc);border-radius:4px;min-height:4px}
 @media(prefers-reduced-motion:no-preference){button{transition:background-color .15s,transform .05s}button:active{transform:scale(.98)}}
@@ -194,7 +199,7 @@ function card(){
   const nx=btn('Siguiente',card,'main');after.append(why,el('small',{},'Escucha y repite la frase en voz alta.'),nx,tools);nx.focus({preventScroll:true})};
  let hint;
  if(write){hint=`Escribe en inglés: «${c.a}» (empieza por «${w[0]}»)`;
-  const inp=el('input',{id:'typed',autocomplete:'off',autocapitalize:'off',spellcheck:false,ariaLabel:'Tu respuesta'});
+  const inp=el('input',{id:'typed',autocomplete:'off',autocapitalize:'off',spellcheck:false,ariaLabel:'Tu respuesta',placeholder:'Escribe aquí la palabra en inglés'});setTimeout(()=>inp.focus(),0);
   const go=ok=>{if(done)return;inp.disabled=true;answer(ok)};
   inp.onkeydown=e=>{if(e.key=='Enter'&&inp.value.trim()){e.preventDefault();go([w,base].map(norm).includes(norm(inp.value)))}};
   area.append(inp,btn('Comprobar',()=>inp.value.trim()&&go([w,base].map(norm).includes(norm(inp.value)))),btn('No lo sé',()=>go(false)))}
@@ -337,7 +342,7 @@ function dictation(){
  const pool=shuf(all('v').filter(c=>(st(c)||open.has(c.id))&&full(c)!=word(c)).slice(0,300)).sort((a,b)=>!!st(b)-!!st(a)).slice(0,10);let good=0;
  const step=i=>{const c=pool[i];
   if(!c)return $('view').replaceChildren(box(el('p',{className:'q'},'Dictado terminado'),el('div',{},`${good} de ${pool.length} frases bien escritas`),btn('Otro dictado',dictation,'main'),btn('Volver',()=>show('v'))));
-  const inp=el('textarea',{id:'dict',rows:2,lang:'en',autocomplete:'off',autocapitalize:'off',spellcheck:false,ariaLabel:'Escribe lo que oyes'}),res=el('div',{className:'col',ariaLive:'polite'});
+  const inp=el('textarea',{id:'dict',rows:2,lang:'en',autocomplete:'off',autocapitalize:'off',spellcheck:false,ariaLabel:'Escribe lo que oyes',placeholder:'Escribe aquí lo que oyes'}),res=el('div',{className:'col',ariaLive:'polite'});
   const check=btn('Comprobar',()=>{if(!inp.value.trim()){inp.focus();return}check.disabled=true;inp.disabled=true;
    const mine=tokens(inp.value),right=tokens(full(c)),{B}=compare(mine,right),ok=mine.join(' ')==right.join(' ');if(ok)good++;
    let at=0;const sentence=el('div',{className:'q diff',lang:'en'},...full(c).split(/\s+/).flatMap(x=>{const n=tokens(x).length,fine=B.slice(at,at+n).every(Boolean);at+=n;return[el('span',{className:fine?'':'bad',textContent:x}),' ']}));
