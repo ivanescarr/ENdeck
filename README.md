@@ -45,6 +45,11 @@ Cada nivel tiene tres tipos de bloque:
 
 Vocabulario y gramática avanzan por separado. El siguiente nivel se abre cuando se han visto todas las tarjetas del actual y se ha aprendido el 80 %. Antes de eso se puede consultar qué contiene.
 
+### Explicaciones al pulsar
+
+Tras responder, la frase se puede pulsar. En gramática cada trozo (verbo, preposición, complemento) tiene su explicación; en vocabulario, cada palabra con significado o glosario. Si no pulsas nada, solo ves la explicación principal. Los datos están precalculados (`data/explain.json`, `data/glossary.json`), así que funciona sin conexión.
+Las explicaciones las genera un agente especializado cuyas instrucciones están en `tools/agente_explicaciones.md`, las revisa un segundo agente independiente y `tools/validar_explicaciones.py` comprueba el formato.
+
 ### Repaso espaciado
 
 Cada acierto en su día de repaso aleja el siguiente:
@@ -109,6 +114,7 @@ Después abre <http://localhost:8000>.
 | `tools/build_dictionary.py` | Genera `data/dic.json` |
 | `tools/tenses.py`, `tools/levels_grammar.py` | Contenido de gramática; generan `data/grammar.json` |
 | `tools/review.py` | Revisor de frases del diccionario |
+| `tools/agente_explicaciones.md`, `tools/validar_explicaciones.py` | Agente de explicaciones por trozo y su validador |
 
 Para añadir o corregir ejercicios de gramática, edita los archivos de `tools/` y ejecuta:
 

@@ -1,5 +1,9 @@
 # Cambios
 
+## 2026-12-23
+
+- Tras responder, la frase se puede pulsar: cada trozo (gramática) o palabra (vocabulario) muestra su explicación. Análisis de 326 frases y glosario de 48 palabras funcionales.
+
 ## 2026-12-22
 
 - Dictado: la frase se lee sola al aparecer.

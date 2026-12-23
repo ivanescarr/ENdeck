@@ -46,6 +46,8 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 .tabs button i{font-style:normal;font-size:1.25rem;line-height:1.2;padding:0 16px;border-radius:99px}
 .tabs button[aria-pressed=true]{color:var(--acc);font-weight:700}.tabs button[aria-pressed=true] i{background:var(--soft)}
 .diff span{padding:0 2px}.diff .bad{color:var(--no);text-decoration:underline wavy}
+.tap{border-bottom:2px dotted var(--acc);cursor:pointer;border-radius:3px}.tap:hover,.tap:focus-visible{background:var(--soft)}
+.explain{background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;gap:4px}.explain[hidden]{display:none}
 .verdict{font-size:1.15rem;font-weight:700}.verdict.good{color:var(--ok)}.verdict.bad{color:var(--no)}
 #typed,#dict{border:2px solid var(--acc);background:var(--card);font-size:1.15rem;caret-color:var(--acc);box-shadow:0 0 0 4px var(--soft);animation:glow 1.4s ease-in-out infinite}
 #typed:focus,#dict:focus{outline:0;box-shadow:0 0 0 5px var(--soft),0 0 0 7px var(--acc);animation:none}
@@ -189,7 +191,7 @@ function card(){
   if(!prev)d['new_'+c.k]=(d['new_'+c.k]||0)+1;
   if(ok){s.ok++;d.ok++;session.ok++;if(!prev||s.due<=day()){s.box=Math.min(GAP.length-1,s.box+1);s.due=day(GAP[s.box])}}
   else{s.ko++;d.ko++;session.ko.push(c);s.box=0;s.due=day();queue.splice(3,0,c)}
-  s.last=ok;S.cards[c.id]=s;save();q.textContent=full(c);
+  s.last=ok;S.cards[c.id]=s;save();q.textContent=full(c);const panel=el('div',{className:'explain',hidden:true});tappable(q,c,panel);
   const why=box(el('div',{className:'verdict '+(ok?'good':'bad')},ok?'✓ Correcto':'✗ Incorrecto'));
   if(!ok)why.append(el('div',{},`La respuesta es «${write||c.k=='g'?w:c.a}»`));
   const tools=el('div',{className:'row'});
@@ -199,7 +201,7 @@ function card(){
   else{why.append(el('div',{},c.es));if(c.tip)why.append(el('small',{},c.tip))}
   tools.append(btn('No mostrar más',()=>{S.hidden[c.id]=true;queue=queue.filter(x=>x.id!=c.id);save();card()}));
   if(S.auto)say(full(c),1);
-  const nx=btn('Siguiente',card,'main');after.append(why,el('small',{},'Escucha y repite la frase en voz alta.'),nx,tools);nx.focus({preventScroll:true})};
+  const nx=btn('Siguiente',card,'main');after.append(why,panel,el('small',{},'Pulsa una parte de la frase para ver su explicación.'),el('small',{},'Escucha y repite la frase en voz alta.'),nx,tools);nx.focus({preventScroll:true})};
  let hint;
  if(write){hint=`Escribe en inglés: «${c.a}» (empieza por «${w[0]}»)`;
   const inp=el('input',{id:'typed',autocomplete:'off',autocapitalize:'off',spellcheck:false,ariaLabel:'Tu respuesta',placeholder:'Escribe aquí la palabra en inglés'});setTimeout(()=>inp.focus(),0);
@@ -260,6 +262,18 @@ const unique=l=>[...new Map(l.map(x=>[x.w.toLowerCase(),x])).values()];
 const cache={};
 function load(src){return cache[src.id]||=fetch(src.url).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const l=unique(src.parse(t));if(!l.length)throw 0;return l}).catch(e=>{delete cache[src.id];throw e})}
 let dicPromise;
+let explainP;const explain=()=>explainP||=get('data/explain.json').catch(()=>({}));
+let glossP;const glossary=()=>glossP||=get('data/glossary.json').catch(()=>({}));
+// Tras responder, la frase se puede pulsar: trozos (gramática) o palabras (vocabulario).
+async function tappable(q,c,panel){
+ const [ex,gl]=await Promise.all([explain(),glossary()]);const dic=await dictionary().catch(()=>new Map());
+ const show=(t,x)=>{panel.replaceChildren(el('strong',{lang:'en'},t),el('div',{},x));panel.hidden=false;panel.scrollIntoView({block:'nearest',behavior:'smooth'})};
+ const chip=(t,x)=>el('span',{className:'tap',role:'button',tabIndex:0,lang:'en',textContent:t,onclick:()=>show(t,x),onkeydown:e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();show(t,x)}}});
+ const chunks=c.k=='g'&&ex[c.id];
+ if(chunks&&chunks.map(t=>t[0]).join(' ')==full(c)){q.replaceChildren(...chunks.flatMap(([t,x],i)=>[i?' ':'',chip(t,x)]));return}
+ if(c.k=='v'||c.k=='g'){const words=full(c).split(' ');
+  q.replaceChildren(...words.flatMap((t,i)=>{const k=t.toLowerCase().replace(/[^a-z']/g,''),g=gl[k],d=dic.get(k);
+   const x=g||(d?`${k} = ${d.a}`:'');return[i?' ':'',x?chip(t,x):t]}))}}
 function dictionary(){return dicPromise||=get('data/dic.json').then(rows=>new Map(rows.map(([l,q,a,es,p])=>[l,{k:'v',id:'d-'+l,l,q,a,es,p}]))).catch(e=>{dicPromise=null;throw e})}
 async function cardsFor(items){const dic=await dictionary(),want=new Set(items.map(x=>x.w));return[...dic.values()].filter(c=>want.has(c.l))}
 function addList(name,src,cards){S.decks.push({name,src,cards});save()}
