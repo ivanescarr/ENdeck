@@ -314,37 +314,63 @@ async function grammarCheck(cards,out){
   out.append(el('div',{},found.length?'Revisa estas posibles faltas en el inglés:':'Revisión del inglés: sin errores detectados.'),...found.slice(0,8).map(m=>el('small',{},`«${text.slice(m.offset,m.offset+m.length)}»${m.replacements[0]?' → '+m.replacements[0].value:''}`)))
  }catch(e){out.append(el('small',{},'No se ha podido revisar la gramática ahora.'))}}
 function addView(){
- const search=el('input',{id:'search',type:'search',enterKeyHint:'search',placeholder:'Ej.: comida, deporte, tecnología…'}),results=el('div',{className:'col'}),msg=el('div',{ariaLive:'polite'});
+ const search=el('input',{id:'search',type:'search',enterKeyHint:'search',placeholder:'Ej.: comida, deporte, cocina, viajes…'}),results=el('div',{className:'col'}),msg=el('div',{ariaLive:'polite'}),extra=el('div',{className:'col'});
  let turn=0;
  const item=l=>{const d=S.decks.find(x=>x.src==l.id);
   const b=btn(d?'Ya añadida':'Añadir lista',()=>{addList(l.name,l.id,l.cards);b.textContent='Ya añadida';b.disabled=true},d?'':'main');
   b.disabled=!!d;return box(el('h2',{},l.name),el('small',{},`${l.cards.length} palabras · ${l.from}`),el('small',{lang:'en'},l.cards.slice(0,6).map(c=>c.l).join(', ')+'…'),b)};
+ const timeout=(p,ms=9000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('tiempo')),ms))]);
+ const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const first=a=>plainText(a).split(/[,;/(]/)[0].trim();
+ let timer;search.oninput=()=>{clearTimeout(timer);timer=setTimeout(find,650)};
  const find=async()=>{
-  const now=++turn,raw=search.value.trim();results.replaceChildren();if(!raw)return;
+  clearTimeout(timer);const now=++turn,raw=search.value.trim();results.replaceChildren();extra.replaceChildren();if(raw.length<2){msg.textContent='';return}
   const topic=raw.replace(/(^|\s)(las|los|de|del|sobre|palabras?|listas?|ingl[eé]s|m[aá]s)(?=\s|$)/gi,' ').trim()||raw;
-  msg.textContent='Buscando listas y comprobando sus palabras…';
+  msg.textContent='Buscando…';
   let dic;try{dic=await dictionary()}catch(e){msg.textContent='No se ha podido cargar el diccionario. Revisa la conexión.';return}
-  const terms=plainText(topic).split(/\s+/).map(t=>t.length>4?t.replace(/(as|os|es|a|o|s)$/,''):t);
+  const lists=new Map(),pending=new Set(),live=()=>now==turn;
+  const render=()=>{if(!live())return;
+   const all=[...lists.values()].filter(x=>x.cards.length>=5).sort((x,y)=>(y.rank||0)-(x.rank||0)||y.cards.length-x.cards.length).slice(0,15);
+   results.replaceChildren(...all.map(item));
+   msg.textContent=all.length?`${all.length} ${all.length==1?'lista encontrada':'listas encontradas'}`+(pending.size?' · buscando más…':''):pending.size?'Buscando…':'No hay listas con palabras suficientes sobre ese tema. Prueba con un término más general o con una palabra relacionada.'};
+  const put=(l,rank=0)=>{if(!live()||!l.cards.length)return;if(!lists.has(l.id))lists.set(l.id,{...l,rank});render()};
+  const job=(p)=>{pending.add(p);p.catch(()=>{}).finally(()=>{pending.delete(p);render()})};
+  const terms=plainText(topic).split(/\s+/).map(t=>t.length>4?t.replace(/(as|os|es|a|o|s)$/,''):t).filter(Boolean);
   const match=x=>terms.every(t=>plainText(x).includes(t));
-  const local=match('frecuentes importantes comunes basicas general 5000 usadas')?[{id:'top',name:'Las palabras más usadas',from:'ordenadas por frecuencia',cards:[...dic.values()]}]:[];
-  const fixed=SOURCES.filter(x=>match(`${x.name} ${x.tags}`)).map(async x=>({id:x.id,name:x.name,from:x.from,cards:await cardsFor(await load(x))}));
-  const spanish=plainText(topic),known=[...dic.values()].find(c=>plainText(c.a)==spanish);
-  const wiki=(known?Promise.resolve(known.l):translate(topic,'es|en').catch(()=>topic))
-   .then(en=>categories(en.toLowerCase().replace(/[^a-z0-9 -]/g,'').trim()||topic))
-   .then(found=>Promise.allSettled(found.slice(0,20).map(async x=>({id:x.id,name:x.name,from:x.from,cards:await cardsFor(await x.load())}))));
-  const[a,w]=await Promise.all([Promise.allSettled(fixed),wiki.catch(()=>null)]);
-  if(now!=turn)return;
-  const ok=r=>(r||[]).filter(x=>x.status=='fulfilled').map(x=>x.value).filter(x=>x.cards.length>=5);
-  const lists=[...local,...ok(a),...ok(w).sort((x,y)=>y.cards.length-x.cards.length)].slice(0,15);
-  msg.textContent=lists.length?`${lists.length} listas encontradas`+(w?'':' (Wiktionary no responde ahora)'):w?'No hay listas con palabras suficientes sobre ese tema. Prueba con otra palabra.':'No se ha podido conectar. Inténtalo más tarde.';
-  results.replaceChildren(...lists.map(item))};
+  // 1. Tu diccionario (sin conexión): por traducción, por la palabra en inglés y por la frase.
+  const res=terms.map(t=>new RegExp('(^|[^a-z])'+esc(t)));
+  const scored=[];for(const c of dic.values()){const a=plainText(c.a),l=c.l.toLowerCase(),e=plainText(c.es||'');let p=0;
+   if(res.every(r=>r.test(a)))p=a.split(/[,;/ ]+/).some(w=>w==plainText(topic))?5:3;else if(terms.length==1&&l==terms[0])p=5;else if(res.every(r=>r.test(e)))p=1;
+   if(p)scored.push([p,c])}
+  scored.sort((x,y)=>y[0]-x[0]);
+  put({id:'local-'+plainText(topic),name:`Tu diccionario: «${topic}»`,from:'palabras con ese significado o en cuyas frases aparece',cards:scored.slice(0,150).map(x=>x[1])},3);
+  if(match('frecuentes importantes comunes basicas general 5000 usadas'))put({id:'top',name:'Las palabras más usadas',from:'ordenadas por frecuencia',cards:[...dic.values()]},2);
+  for(const x of SOURCES.filter(x=>match(`${x.name} ${x.tags}`)))job(timeout(load(x).then(cardsFor)).then(cards=>put({id:x.id,name:x.name,from:x.from,cards},2)));
+  // 2. Tema en inglés y palabras relacionadas (Datamuse) -> listas de Wiktionary y tarjetas del diccionario.
+  const spanish=plainText(topic),known=[...dic.values()].find(c=>plainText(c.a)==spanish||first(c.a)==spanish),asEnglish=dic.get(topic.toLowerCase());
+  const english=asEnglish?Promise.resolve(topic.toLowerCase()):known?Promise.resolve(known.l):timeout(translate(topic,'es|en')).catch(()=>topic);
+  job(english.then(async en=>{en=en.toLowerCase().replace(/[^a-z0-9 -]/g,'').trim()||topic;if(!live())return;
+   const rel=new Map();
+   const ask=q=>timeout(get(`https://api.datamuse.com/words?${q}=${encodeURIComponent(en)}&max=80`)).then(r=>r.forEach(x=>rel.has(x.word)||rel.set(x.word,x.score))).catch(()=>{});
+   const related=Promise.all([ask('ml'),ask('rel_trg')]).then(async()=>{
+    const names=[...rel.keys()].filter(w=>dic.has(w));
+    put({id:'rel-'+en,name:`Relacionadas con «${topic}»`,from:'Datamuse, con traducción del diccionario',cards:names.map(w=>dic.get(w))},1);
+    const chips=names.slice(0,40).map(w=>[first(dic.get(w).a),w]).filter(([a])=>a&&a!=spanish&&!a.includes(' ')).slice(0,8);
+    if(live()&&chips.length)extra.replaceChildren(el('small',{},'Prueba también:'),el('div',{className:'row'},...chips.map(([a])=>btn(a,()=>{search.value=a;find()}))));
+    return[...rel.keys()].slice(0,3)});
+   const wiki=async word=>{const found=await timeout(categories(word));await Promise.allSettled(found.slice(0,12).map(async x=>put({id:x.id,name:x.name,from:x.from,cards:await cardsFor(await timeout(x.load(),15000))})))};
+   job(wiki(en).catch(()=>{}));
+   // si el tema no da categorías, probar con sus palabras más relacionadas
+   job(related.then(top=>Promise.allSettled(top.slice(0,2).filter(w=>w!=en).map(w=>wiki(w)))));
+  }));
+  render()};
 
  const form=el('form',{className:'col',onsubmit:e=>{e.preventDefault();search.blur();find()}},search,el('button',{type:'submit',className:'main',textContent:'Buscar'}));
  const name=el('input',{id:'dname',placeholder:'Nombre del mazo'}),paste=el('textarea',{id:'paste',rows:5,placeholder:'Vocabulario: I need to [borrow] it. | tomar prestado | Necesito que me lo prestes.\nGramática: She ___ tea. | drinks | drink,drinking,drank | Presente simple: -s con she.'}),pmsg=el('div',{ariaLive:'polite'});
  const imp=()=>{const{cards,bad}=parse(paste.value);
   if(bad.length||!cards.length){pmsg.textContent=bad.length?'Revisa el formato de las líneas: '+bad.join(', '):'Pega al menos una línea.';return}
   addDeck(name.value.trim()||'Mazo importado',cards);pmsg.className='col';pmsg.replaceChildren(el('div',{},`Guardadas ${cards.length} tarjetas.`));paste.value='';grammarCheck(cards,pmsg)};
- $('view').replaceChildren(box(el('h2',{},'Buscar listas'),form),msg,results,
+ $('view').replaceChildren(box(el('h2',{},'Buscar listas'),form),msg,extra,results,
   box(el('h2',{},'Pegar mis tarjetas'),name,el('small',{},'Una por línea. Sirve para vocabulario y gramática.'),paste,btn('Guardar',imp),pmsg),
   ...(S.decks.length?[box(el('h2',{},'Tus mazos'),...S.decks.map((d,i)=>el('div',{className:'row'},el('span',{},`${d.name} (${d.cards.length})`),btn('Borrar',()=>{if(confirm(`¿Borrar «${d.name}»?`)){d.cards.forEach(c=>delete S.cards[c.id]);S.decks.splice(i,1);save();addView()}}))))]:[]));}
 const SHORT=[[/\bcan't\b/g,'cannot'],[/\bwon't\b/g,'will not'],[/n't\b/g,' not'],[/'m\b/g,' am'],[/'re\b/g,' are'],[/'ve\b/g,' have'],[/'ll\b/g,' will'],[/\b(it|he|she|that|there|what)'s\b/g,'$1 is'],[/\blet's\b/g,'let us']];

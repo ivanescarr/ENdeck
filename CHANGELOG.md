@@ -1,5 +1,9 @@
 # Cambios
 
+## 2026-12-24
+
+- Buscador renovado: busca mientras escribes, enseña los resultados según llegan, incluye tu diccionario sin conexión, palabras relacionadas (Datamuse) y sugerencias para probar. Si una fuente falla, las demás siguen.
+
 ## 2026-12-23
 
 - Tras responder, la frase se puede pulsar: cada trozo (gramática) o palabra (vocabulario) muestra su explicación. Análisis de 326 frases y glosario de 48 palabras funcionales.

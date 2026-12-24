@@ -45,6 +45,17 @@ Cada nivel tiene tres tipos de bloque:
 
 Vocabulario y gramática avanzan por separado. El siguiente nivel se abre cuando se han visto todas las tarjetas del actual y se ha aprendido el 80 %. Antes de eso se puede consultar qué contiene.
 
+### Buscador de listas
+
+Busca mientras escribes y va mostrando resultados según llegan. Combina varias fuentes y, si una falla, las demás siguen funcionando:
+
+1. **El diccionario de la app** (sin conexión): palabras cuya traducción o frase contiene el tema.
+2. **Palabras relacionadas** (Datamuse, gratuita y sin clave), traducidas con el diccionario.
+3. **Categorías de Wiktionary** del tema y de sus palabras más relacionadas.
+4. **Listas de GitHub** de tecnología.
+
+Si hay pocos resultados, propone temas relacionados para probar.
+
 ### Explicaciones al pulsar
 
 Tras responder, la frase se puede pulsar. En gramática cada trozo (verbo, preposición, complemento) tiene su explicación; en vocabulario, cada palabra con significado o glosario. Si no pulsas nada, solo ves la explicación principal. Los datos están precalculados (`data/explain.json`, `data/glossary.json`), así que funciona sin conexión.
