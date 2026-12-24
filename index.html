@@ -48,6 +48,8 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 .diff span{padding:0 2px}.diff .bad{color:var(--no);text-decoration:underline wavy}
 .tap{border-bottom:2px dotted var(--acc);cursor:pointer;border-radius:3px}.tap:hover,.tap:focus-visible{background:var(--soft)}
 .explain{background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;gap:4px}.explain[hidden]{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;margin:0 -2px;-webkit-overflow-scrolling:touch}
+.chips button{flex:none;white-space:nowrap;scroll-snap-align:start;border-radius:99px;padding:10px 16px;background:var(--soft);color:var(--acc);border:0;font-weight:600}
 .verdict{font-size:1.15rem;font-weight:700}.verdict.good{color:var(--ok)}.verdict.bad{color:var(--no)}
 #typed,#dict{border:2px solid var(--acc);background:var(--card);font-size:1.15rem;caret-color:var(--acc);box-shadow:0 0 0 4px var(--soft);animation:glow 1.4s ease-in-out infinite}
 #typed:focus,#dict:focus{outline:0;box-shadow:0 0 0 5px var(--soft),0 0 0 7px var(--acc);animation:none}
@@ -355,8 +357,8 @@ function addView(){
    const related=Promise.all([ask('ml'),ask('rel_trg')]).then(async()=>{
     const names=[...rel.keys()].filter(w=>dic.has(w));
     put({id:'rel-'+en,name:`Relacionadas con «${topic}»`,from:'Datamuse, con traducción del diccionario',cards:names.map(w=>dic.get(w))},1);
-    const chips=names.slice(0,40).map(w=>[first(dic.get(w).a),w]).filter(([a])=>a&&a!=spanish&&!a.includes(' ')).slice(0,8);
-    if(live()&&chips.length)extra.replaceChildren(el('small',{},'Prueba también:'),el('div',{className:'row'},...chips.map(([a])=>btn(a,()=>{search.value=a;find()}))));
+    const chips=names.slice(0,40).map(w=>[first(dic.get(w).a),w]).filter(([a])=>a&&a!=spanish&&!a.includes(' ')).slice(0,14);
+    if(live()&&chips.length)extra.replaceChildren(el('small',{},'Prueba también:'),el('div',{className:'chips'},...chips.map(([a])=>btn(a,()=>{search.value=a;find()}))));
     return[...rel.keys()].slice(0,3)});
    const wiki=async word=>{const found=await timeout(categories(word));await Promise.allSettled(found.slice(0,12).map(async x=>put({id:x.id,name:x.name,from:x.from,cards:await cardsFor(await timeout(x.load(),15000))})))};
    job(wiki(en).catch(()=>{}));

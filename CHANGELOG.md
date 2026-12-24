@@ -2,7 +2,7 @@
 
 ## 2026-12-24
 
-- Buscador renovado: busca mientras escribes, enseña los resultados según llegan, incluye tu diccionario sin conexión, palabras relacionadas (Datamuse) y sugerencias para probar. Si una fuente falla, las demás siguen.
+- Buscador renovado: busca mientras escribes, enseña los resultados según llegan, incluye tu diccionario sin conexión, palabras relacionadas (Datamuse) y sugerencias para probar. Si una fuente falla, las demás siguen. Las sugerencias se deslizan en horizontal.
 
 ## 2026-12-23
 
